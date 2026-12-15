@@ -1,0 +1,40 @@
+/* RAGUNA V24 — Cinematic page transitions */
+:root { --raguna-transition-bg: #10100f; --raguna-transition-cream: #e8e5d8; }
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: raguna-vt-out .34s cubic-bezier(.7,0,.2,1) both; }
+  ::view-transition-new(root) { animation: raguna-vt-in .62s cubic-bezier(.2,.75,.25,1) both; }
+  @keyframes raguna-vt-out { to { opacity: 0; filter: blur(7px); transform: scale(.985); } }
+  @keyframes raguna-vt-in { from { opacity: 0; filter: blur(7px); transform: scale(1.012); } to { opacity: 1; filter: blur(0); transform: scale(1); } }
+
+  .raguna-transition-layer { position: fixed; inset: 0; z-index: 99999; pointer-events: none; overflow: hidden; background: var(--raguna-transition-bg); opacity: 0; visibility: hidden; }
+  .raguna-transition-layer.is-active { opacity: 1; visibility: visible; }
+  .raguna-transition-layer__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .2; filter: saturate(.72); transform: scale(1.06); }
+  .raguna-transition-layer__veil { position: absolute; inset: 0; background: linear-gradient(115deg, rgba(10,10,10,.98), rgba(16,16,15,.78)); transform: translateY(0); }
+  .raguna-transition-layer__brand { position: absolute; left: clamp(24px,5vw,76px); bottom: clamp(26px,6vh,70px); color: var(--raguna-transition-cream); font: 600 12px/1.2 'DM Mono', monospace; letter-spacing: .2em; }
+  .raguna-transition-layer__brand span { display: inline-block; width: 34px; height: 1px; margin: 0 12px 4px 0; background: #c9bd9b; }
+  .raguna-transition-layer__progress { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; transform: scaleX(0); transform-origin: left; background: #c9bd9b; }
+  .raguna-transition-layer.is-leaving .raguna-transition-layer__veil { animation: raguna-curtain-in .48s cubic-bezier(.76,0,.24,1) both; }
+  .raguna-transition-layer.is-leaving .raguna-transition-layer__image { animation: raguna-image-in .58s cubic-bezier(.2,.7,.2,1) both; }
+  .raguna-transition-layer.is-leaving .raguna-transition-layer__progress { animation: raguna-progress .56s ease-out both; }
+  .raguna-transition-layer.is-entering { animation: raguna-layer-out .72s cubic-bezier(.76,0,.24,1) .08s both; }
+  .raguna-transition-layer.is-entering .raguna-transition-layer__veil { animation: raguna-curtain-out .72s cubic-bezier(.76,0,.24,1) .08s both; }
+  .raguna-transition-layer.is-entering .raguna-transition-layer__brand { animation: raguna-brand-out .35s ease .12s both; }
+  .raguna-reveal { opacity: 0; transform: translateY(18px); animation: raguna-content-reveal .8s cubic-bezier(.2,.7,.2,1) .18s both; }
+  .project-detail-page .detail-topline, .project-detail-page .detail-heading, .project-detail-page .detail-cover, .project-detail-page .detail-gallery, .project-detail-page .more-works { animation: raguna-content-reveal .8s cubic-bezier(.2,.7,.2,1) both; }
+  .project-detail-page .detail-heading { animation-delay: .08s; }
+  .project-detail-page .detail-cover { animation-delay: .14s; }
+  .project-detail-page .detail-gallery { animation-delay: .22s; }
+  .project-detail-page .more-works { animation-delay: .3s; }
+  @keyframes raguna-curtain-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes raguna-curtain-out { from { transform: translateY(0); } to { transform: translateY(-102%); } }
+  @keyframes raguna-image-in { from { opacity: 0; transform: scale(1.14); } to { opacity: .2; transform: scale(1.02); } }
+  @keyframes raguna-layer-out { to { opacity: 0; visibility: hidden; } }
+  @keyframes raguna-brand-out { to { opacity: 0; transform: translateY(8px); } }
+  @keyframes raguna-progress { to { transform: scaleX(1); } }
+  @keyframes raguna-content-reveal { from { opacity: 0; transform: translateY(20px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .raguna-transition-layer { display: none !important; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
