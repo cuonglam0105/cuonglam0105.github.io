@@ -73,6 +73,12 @@
    <div class="detail-gallery-head"><span class="mono">01 / THE COLLECTION</span><span class="mono">${String(galleryPhotos.length).padStart(2, '0')} ADDITIONAL PHOTOGRAPHS</span></div>
    <div class="detail-gallery-grid">${galleryMarkup}</div>
   </section>
+  <section class="more-works" aria-labelledby="more-works-title">
+   <div class="more-works-kicker"><span class="mono">04 / KEEP EXPLORING</span><span class="mono">SELECTED STORIES · RAGUNA PHOTOGRAPHY</span></div>
+   <div class="more-works-heading"><h2 id="more-works-title">MORE WORKS<span>.</span></h2><p>Another collection of characters, colors<br>and moments to discover.</p></div>
+   <div class="more-works-grid">${Array.from({length:Math.min(2,projects.length-1)},(_,i)=>projects[(projectIndex+i+1)%projects.length]).map((item,i)=>`<a class="more-work-card" href="../${encodeURIComponent(item.slug)}/" aria-label="Explore ${escapeHTML(item.title)}"><div class="more-work-image"><img src="../../assets/images/${encodeURIComponent(item.cover)}" alt="${escapeHTML(item.title)} project cover" loading="lazy" decoding="async"><span class="more-work-index">${String(i+1).padStart(2,'0')}</span><span class="more-work-arrow">↗</span></div><div class="more-work-caption"><div><span class="mono">${escapeHTML(item.category)}</span><h3>${escapeHTML(item.title)}</h3></div><span class="more-work-open">VIEW PROJECT ↗</span></div></a>`).join('')}</div>
+   <a class="more-works-all" href="../../#work">EXPLORE ALL PROJECTS <span>↗</span></a>
+  </section>
   <nav class="project-pagination">
    <a href="../../#work">↖ ALL PROJECTS</a>
    <div class="project-neighbours">${projects.length>1 ? `<a class="project-neighbour" href="../${encodeURIComponent(projects[(projectIndex-1+projects.length)%projects.length].slug)}/"><span class="mono">← PREVIOUS PROJECT</span><b>${escapeHTML(projects[(projectIndex-1+projects.length)%projects.length].title)}</b></a><a class="project-neighbour next" href="../${encodeURIComponent(projects[(projectIndex+1)%projects.length].slug)}/"><span class="mono">NEXT PROJECT →</span><b>${escapeHTML(projects[(projectIndex+1)%projects.length].title)}</b></a>` : ''}</div>
