@@ -13,3 +13,6 @@
 .project-filter:hover,.project-filter.active{background:#c7b99b;border-color:#c7b99b;color:#151513}
 .project-filter:focus-visible{outline:2px solid #c7b99b;outline-offset:3px}
 @media(max-width:560px){.project-filters{gap:7px;margin-bottom:25px}.project-filter{padding:9px 11px;font-size:8px}}
+
+/* Draft preview indicator */
+.draft-preview-banner{position:fixed;z-index:99999;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;padding:10px 14px;background:#e2d5b8;color:#171612;border:1px solid #fff4d8;box-shadow:0 8px 35px #0008;font:9px 'DM Mono',monospace;letter-spacing:.1em;white-space:nowrap}.draft-preview-banner button{border:0;border-left:1px solid #8d805f;padding:3px 0 3px 14px;background:none;color:#171612;font:inherit;cursor:pointer}

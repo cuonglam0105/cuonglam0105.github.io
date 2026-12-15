@@ -319,7 +319,7 @@ function selectProject(slug){
  selectedSlug=slug; const p=projects.find(x=>x.slug===slug); if(!p)return;
  $('empty-state').hidden=true; $('project-form').hidden=false; $('editor-heading').textContent=p.title;
  $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
- pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); $('save-state').textContent='LOADED';
+ pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); if($('image-library-panel')&&!$('image-library-panel').hidden&&imageLibraryFiles.length)renderImageLibrary(); $('save-state').textContent='LOADED';
 }
 function moveProjectPhoto(from,to){
  const p=projects.find(x=>x.slug===selectedSlug);if(!p||from===to||from<0||to<0||from>=p.images.length||to>=p.images.length)return;
@@ -443,6 +443,78 @@ $('delete-project').addEventListener('click',async()=>{
  try{await saveCatalog(`Remove project: ${p.title}`);selectedSlug=null;$('project-form').hidden=true;$('empty-state').hidden=false;$('editor-heading').textContent='Choose a project';renderList();monitorPagesPublish(`project ${p.title} khỏi portfolio`);}
  catch(e){toast(`Không xóa được: ${e.message}`);}
 });
+
+// V20 — Image Library: scan repository assets and reuse originals without re-uploading.
+let imageLibraryFiles=[];
+async function loadImageLibrary(force=false){
+ const status=$('library-status'), grid=$('library-grid');
+ if(!grid)return;
+ status.textContent='Đang quét assets/images trong repository…';
+ $('refresh-library').disabled=true;
+ try{
+  if(force||!imageLibraryFiles.length){
+   const listing=await api(`/contents/assets/images?ref=${encodeURIComponent(branch)}`);
+   imageLibraryFiles=(Array.isArray(listing)?listing:[]).filter(item=>item.type==='file'&&/\.(png|jpe?g|webp|avif|gif)$/i.test(item.name)).map(item=>item.name).sort((a,b)=>a.localeCompare(b));
+  }
+  renderImageLibrary();
+  $('library-count').textContent=`${imageLibraryFiles.length} ORIGINAL FILES`;
+  status.textContent=`Đã tìm thấy ${imageLibraryFiles.length} ảnh trong repository. Ảnh được sử dụng trực tiếp, không upload lại.`;
+ }catch(error){status.textContent=`Không tải được Image Library: ${error.message}`;toast(`Image Library: ${error.message}`,8000,'error');}
+ finally{$('refresh-library').disabled=false;}
+}
+function renderImageLibrary(){
+ const query=($('library-search')?.value||'').trim().toLowerCase();
+ const files=imageLibraryFiles.filter(file=>file.toLowerCase().includes(query));
+ const grid=$('library-grid');
+ if(!files.length){grid.innerHTML='<div class="library-empty">Không tìm thấy ảnh phù hợp.</div>';return;}
+ const active=projects.find(p=>p.slug===selectedSlug);
+ grid.innerHTML=files.map(file=>{
+  const used=!!active?.images?.includes(file);
+  return `<article class="library-card"><img loading="lazy" decoding="async" src="assets/images/${encodeURIComponent(file)}" alt="" onerror="this.style.opacity='.2'"><span class="library-name">${esc(file)}</span><button type="button" class="btn ${used?'':'primary'}" data-library-add="${esc(file)}" ${!active||used?'disabled':''}>${used?'ALREADY IN PROJECT':active?'ADD TO PROJECT +':'SELECT A PROJECT'}</button></article>`;
+ }).join('');
+ grid.querySelectorAll('[data-library-add]').forEach(button=>button.addEventListener('click',()=>{
+  const p=projects.find(item=>item.slug===selectedSlug);if(!p){toast('Hãy chọn project trước.');return;}
+  const file=button.dataset.libraryAdd;if(p.images.includes(file))return;
+  p.images.push(file);if(!p.cover)p.cover=file;
+  renderPhotos();renderImageLibrary();dirty();toast(`Đã thêm ${file} vào collection. Nhấn Save Project Changes để xuất bản.`);
+ }));
+}
+$('open-library')?.addEventListener('click',()=>{
+ const panel=$('image-library-panel');panel.hidden=!panel.hidden;
+ if(!panel.hidden){panel.scrollIntoView({behavior:'smooth',block:'start'});if(!imageLibraryFiles.length)loadImageLibrary();}
+});
+$('refresh-library')?.addEventListener('click',()=>loadImageLibrary(true));
+$('library-search')?.addEventListener('input',renderImageLibrary);
+
+// V20 — Draft preview. Drafts are stored only in this browser tab's sessionStorage.
+function buildDraftSnapshot(){
+ const settings=JSON.parse(JSON.stringify(siteSettings||{}));
+ const read=(id)=>$(id)?.value?.trim()??'';
+ settings.heroImage=read('hero-image-select')||settings.heroImage;
+ settings.about={...(settings.about||{}),sectionLabel:read('about-section-label'),eyebrow:read('about-eyebrow'),titleLine1:read('about-title-line1'),titleLine2:read('about-title-line2'),lead:read('about-lead'),body:read('about-body'),caption:read('about-caption'),signature:read('about-signature'),signatureSub:read('about-signature-sub'),image:read('about-image-select')||settings.about?.image};
+ settings.tools={...(settings.tools||{}),sectionLabel:read('tools-section-label'),kicker:read('tools-kicker'),titleLine1:read('tools-title-line1'),titleLine2:read('tools-title-line2'),rows:Array.from({length:4},(_,i)=>({label:read(`tools-row${i+1}-label`),value:read(`tools-row${i+1}-value`)}))};
+ settings.portfolio={...(settings.portfolio||{}),titleLine1:read('portfolio-title-line1'),titleLine2:read('portfolio-title-line2'),description:read('portfolio-description')};
+ settings.contact={...(settings.contact||{}),heading:read('contact-heading'),tiktok:read('contact-tiktok'),facebook:read('contact-facebook'),website:read('contact-website')};
+ const oldApproach=settings.approach||{};
+ settings.approach={...oldApproach,sectionLabel:read('approach-section-label'),kicker:read('approach-section-kicker'),eyebrow:read('approach-eyebrow'),titleLine1:read('approach-title-line1'),titleLine2:read('approach-title-line2'),description:read('approach-description'),cards:Array.from({length:3},(_,i)=>({label:read(`approach-card${i+1}-label`),title:read(`approach-card${i+1}-title`),description:read(`approach-card${i+1}-description`),image:$(`approach-card${i+1}-image`)?.value||oldApproach.cards?.[i]?.image||''})),filmstrip:[...($('filmstrip-image-choices')?.querySelectorAll('input:checked')||[])].map(el=>el.value)};
+ const draftProjects=JSON.parse(JSON.stringify(projects));
+ const p=draftProjects.find(item=>item.slug===selectedSlug);
+ if(p){p.title=read('title')||p.title;p.subtitle=read('subtitle');p.category=read('category');p.story=read('story');['concept','location','camera','lens','lighting','editing'].forEach(key=>p[key]=read(key));}
+ return {siteSettings:settings,projects:draftProjects,createdAt:new Date().toISOString()};
+}
+function openDraftPreview(projectMode=false){
+ const snapshot=buildDraftSnapshot();
+ sessionStorage.setItem('raguna-draft-preview',JSON.stringify(snapshot));
+ if(projectMode&&selectedSlug){window.open(`work/${encodeURIComponent(selectedSlug)}/?draftPreview=1`,'_blank');}
+ else window.open('./?draftPreview=1#work','_blank');
+ if(pendingFiles.length)toast('Lưu ý: ảnh mới đang nằm trong hàng chờ upload sẽ chưa xuất hiện trong Preview. Hãy upload và lưu project trước để xem các ảnh đó.',9000,'info');
+}
+$('preview-home')?.addEventListener('click',()=>openDraftPreview(false));
+$('preview-project')?.addEventListener('click',()=>{
+ if(!selectedSlug){toast('Hãy chọn một project trước.');return;}
+ openDraftPreview(true);
+});
+
 $('disconnect').addEventListener('click',()=>{sessionStorage.removeItem('raguna-gh-token');sessionStorage.removeItem('raguna-gh-owner');sessionStorage.removeItem('raguna-gh-repo');location.reload();});
 $('connect').addEventListener('click',async()=>{
  owner=$('owner').value.trim();repo=$('repo').value.trim();token=$('token').value.trim();

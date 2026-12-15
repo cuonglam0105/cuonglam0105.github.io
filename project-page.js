@@ -77,7 +77,11 @@
  const show = n => {
   if (!allPhotos.length || !dialog || !lightImg || !counter) return;
   current = (n + allPhotos.length) % allPhotos.length;
+  lightImg.classList.remove('is-changing');
   lightImg.src = `../../assets/images/${encodeURIComponent(allPhotos[current])}`;
+  lightImg.onload = () => lightImg.classList.add('is-ready');
+  // Preload adjacent originals so navigation feels immediate.
+  [current - 1, current + 1].forEach(index => { const img = new Image(); img.src = `../../assets/images/${encodeURIComponent(allPhotos[(index + allPhotos.length) % allPhotos.length])}`; });
   lightImg.alt = `${project.title} — photograph ${current + 1}`;
   counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
   if (!dialog.open) dialog.showModal();
@@ -87,6 +91,9 @@
  dialog?.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current - 1));
  dialog?.querySelector('.lightbox-next')?.addEventListener('click', () => show(current + 1));
  dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+ let touchStartX = 0, touchStartY = 0;
+ lightImg?.addEventListener('touchstart', event => { const t=event.changedTouches[0]; touchStartX=t.clientX; touchStartY=t.clientY; }, {passive:true});
+ lightImg?.addEventListener('touchend', event => { const t=event.changedTouches[0]; const dx=t.clientX-touchStartX, dy=t.clientY-touchStartY; if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25) show(current+(dx<0?1:-1)); }, {passive:true});
  document.addEventListener('keydown', event => {
   if (!dialog?.open) return;
   if (event.key === 'ArrowLeft') show(current - 1);
