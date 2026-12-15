@@ -24,6 +24,41 @@
  let canonical=document.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical);}canonical.href=canonicalUrl;
  const schema=document.createElement('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Photograph','name':project.title,'description':pageDescription,'image':`${location.origin}/assets/images/${encodeURIComponent(project.cover)}`,'creator':{'@type':'Person','name':'Raguna'},'url':canonicalUrl});document.head.appendChild(schema);
 
+ // V25 — rank related projects by category and descriptive similarity.
+ const normalizeText = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+ const stopWords = new Set(['the','and','for','with','from','into','this','that','more','work','project','photography','portrait','cosplay','a','an','of','in','on','to','by','at','is','are']);
+ const tokensOf = value => normalizeText(value).split(/\s+/).filter(word => word.length > 2 && !stopWords.has(word));
+ const projectTokens = item => new Set([
+  ...tokensOf(item.title), ...tokensOf(item.subtitle), ...tokensOf(item.story),
+  ...(Array.isArray(item.tags) ? item.tags.flatMap(tokensOf) : []),
+  ...(Array.isArray(item.characters) ? item.characters.flatMap(tokensOf) : [])
+ ]);
+ const currentTokens = projectTokens(project);
+ const visibleProjects = projects.filter(item => item && item.slug && item.slug !== project.slug && item.cover && item.status !== 'draft' && item.status !== 'archived' && item.published !== false && item.archived !== true);
+ const rankedRecommendations = visibleProjects.map(item => {
+  const sameCategory = normalizeText(item.category) && normalizeText(item.category) === normalizeText(project.category);
+  const itemTokens = projectTokens(item);
+  const overlap = [...currentTokens].filter(token => itemTokens.has(token)).length;
+  const union = new Set([...currentTokens, ...itemTokens]).size || 1;
+  const similarity = overlap / union;
+  const sharedTags = Array.isArray(project.tags) && Array.isArray(item.tags)
+   ? project.tags.filter(tag => item.tags.some(other => normalizeText(tag) === normalizeText(other))).length : 0;
+  const score = (sameCategory ? 100 : 0) + sharedTags * 18 + similarity * 40;
+  const originalIndex = projects.findIndex(candidate => candidate.slug === item.slug);
+  const distance = (originalIndex - projectIndex + projects.length) % projects.length;
+  return { item, score, sameCategory, distance };
+ }).sort((a, b) => b.score - a.score || a.distance - b.distance).slice(0, 2);
+ const recommendationCards = rankedRecommendations.map(({item, sameCategory}, i) => `
+  <a class="more-work-card" href="../${encodeURIComponent(item.slug)}/" aria-label="Explore ${escapeHTML(item.title)}">
+   <div class="more-work-image">
+    <img src="../../assets/images/${encodeURIComponent(item.cover)}" alt="${escapeHTML(item.title)} project cover" loading="lazy" decoding="async">
+    <span class="more-work-index">${String(i+1).padStart(2,'0')}</span>
+    <span class="more-work-match">${sameCategory ? 'SAME CATEGORY' : 'DISCOVER'}</span>
+    <span class="more-work-arrow">↗</span>
+   </div>
+   <div class="more-work-caption"><div><span class="mono">${escapeHTML(item.category || 'PHOTOGRAPHY')}</span><h3>${escapeHTML(item.title)}</h3></div><span class="more-work-open">VIEW PROJECT ↗</span></div>
+  </a>`).join('');
+
  const galleryMarkup = galleryPhotos.length
   ? galleryPhotos.map((file, i) => {
       const isLarge = i % 3 === 0;
@@ -74,9 +109,9 @@
    <div class="detail-gallery-grid">${galleryMarkup}</div>
   </section>
   <section class="more-works" aria-labelledby="more-works-title">
-   <div class="more-works-kicker"><span class="mono">04 / KEEP EXPLORING</span><span class="mono">SELECTED STORIES · RAGUNA PHOTOGRAPHY</span></div>
-   <div class="more-works-heading"><h2 id="more-works-title">MORE WORKS<span>.</span></h2><p>Another collection of characters, colors<br>and moments to discover.</p></div>
-   <div class="more-works-grid">${Array.from({length:Math.min(2,projects.length-1)},(_,i)=>projects[(projectIndex+i+1)%projects.length]).map((item,i)=>`<a class="more-work-card" href="../${encodeURIComponent(item.slug)}/" aria-label="Explore ${escapeHTML(item.title)}"><div class="more-work-image"><img src="../../assets/images/${encodeURIComponent(item.cover)}" alt="${escapeHTML(item.title)} project cover" loading="lazy" decoding="async"><span class="more-work-index">${String(i+1).padStart(2,'0')}</span><span class="more-work-arrow">↗</span></div><div class="more-work-caption"><div><span class="mono">${escapeHTML(item.category)}</span><h3>${escapeHTML(item.title)}</h3></div><span class="more-work-open">VIEW PROJECT ↗</span></div></a>`).join('')}</div>
+   <div class="more-works-kicker"><span class="mono">04 / KEEP EXPLORING</span><span class="mono">PERSONALIZED PROJECT DISCOVERY · RAGUNA PHOTOGRAPHY</span></div>
+   <div class="more-works-heading"><h2 id="more-works-title">MORE WORKS<span>.</span></h2><p>${rankedRecommendations.some(item => item.sameCategory) ? `More stories from <strong>${escapeHTML(project.category)}</strong>, selected for you.` : 'A few more characters, colors<br>and moments worth discovering.'}</p></div>
+   <div class="more-works-grid">${recommendationCards || '<p class="gallery-empty mono">MORE PROJECTS COMING SOON</p>'}</div>
    <a class="more-works-all" href="../../#work">EXPLORE ALL PROJECTS <span>↗</span></a>
   </section>
   <nav class="project-pagination">

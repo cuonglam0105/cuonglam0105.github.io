@@ -145,3 +145,11 @@
 .project-detail-page .photo-lightbox.raguna-lightbox .lightbox-tools button{position:static;inset:auto;width:36px;height:36px;border-radius:50%;}
 .project-detail-page .photo-lightbox.raguna-lightbox .lightbox-close{top:auto;right:auto;}
 .project-detail-page .photo-lightbox.raguna-lightbox .lightbox-prev,.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-next{left:auto;right:auto;top:auto;}
+
+/* V25 — Smart Project Recommendation badges */
+.more-work-image{isolation:isolate;}
+.more-work-match{position:absolute;z-index:2;left:16px;bottom:15px;padding:7px 9px;border:1px solid #ffffff70;background:rgba(10,10,9,.55);backdrop-filter:blur(8px);color:#f0e9d9;font:8px 'DM Mono',monospace;letter-spacing:.12em;}
+.more-work-index{top:16px;left:17px;}
+.more-work-arrow{z-index:3;}
+.more-works-heading p strong{color:#e3d6b9;font-weight:600;}
+@media(max-width:760px){.more-work-match{left:12px;bottom:12px;font-size:7px;padding:6px 7px;}}
