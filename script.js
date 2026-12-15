@@ -1,7 +1,10 @@
 // Homepage hero cover is managed from Studio Manager.
 const heroCover = window.RAGUNA_SITE_SETTINGS?.heroImage;
 if (heroCover) {
-  document.querySelector('.hero')?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
+  const hero = document.querySelector('.hero');
+  hero?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
+  const hp=window.RAGUNA_SITE_SETTINGS?.heroPosition||{x:50,y:38};
+  hero?.style.setProperty('--hero-position', `${Number(hp.x??50)}% ${Number(hp.y??38)}%`);
 }
 
 // Portfolio heading and introduction are managed from Studio Manager.
@@ -25,6 +28,7 @@ if (aboutSettings) {
   const setText = (selector, value) => { const el = about?.querySelector(selector); if (el && typeof value === 'string') el.textContent = value; };
   const image = about?.querySelector('.about-visual img');
   if (image && aboutSettings.image) image.src = `assets/images/${encodeURIComponent(aboutSettings.image)}`;
+  if (image) { const ap=aboutSettings.imagePosition||{x:50,y:35}; image.style.objectPosition=`${Number(ap.x??50)}% ${Number(ap.y??35)}%`; }
   setText('.section-top span:first-child', aboutSettings.sectionLabel);
   setText('.about-visual > span', aboutSettings.caption);
   setText('.about-copy .eyebrow', aboutSettings.eyebrow);

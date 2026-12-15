@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',heroPosition:{x:50,y:38},about:{image:'photo-06.webp',imagePosition:{x:50,y:35},sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = (msg, duration=5200, type='info') => {
   const el=$('toast');
@@ -117,9 +117,25 @@ async function saveSiteSettings(){
 function allAvailableImages(){
   return [...new Set(projects.flatMap(p=>p.images||[]))].sort((a,b)=>a.localeCompare(b));
 }
-function setHeroPreview(file){
-  const preview=$('hero-preview');
-  preview.style.backgroundImage=file?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("assets/images/${encodeURIComponent(file)}")`:'none';
+function clampCrop(value){return Math.max(0,Math.min(100,Number(value)||0));}
+function cropPosition(kind){
+  if(kind==='hero') return {x:clampCrop(siteSettings.heroPosition?.x??50),y:clampCrop(siteSettings.heroPosition?.y??38)};
+  return {x:clampCrop(siteSettings.about?.imagePosition?.x??50),y:clampCrop(siteSettings.about?.imagePosition?.y??35)};
+}
+function applyCropPreview(kind){
+  const isHero=kind==='hero', el=$(isHero?'hero-preview':'about-preview'), pos=cropPosition(kind);
+  if(!el)return;
+  el.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;
+  el.style.backgroundSize='cover, cover';
+  const prefix=isHero?'hero':'about';
+  [`x`,`y`].forEach(axis=>{const slider=$(`${prefix}-position-${axis}`),out=$(`${prefix}-position-${axis}-value`);if(slider)slider.value=pos[axis];if(out)out.textContent=`${pos[axis]}%`;});
+}
+function setHeroPreview(file,localUrl=null){
+  const preview=$('hero-preview'),pos=cropPosition('hero');
+  const src=localUrl|| (file?`assets/images/${encodeURIComponent(file)}`:null);
+  preview.style.backgroundImage=src?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${src}")`:'none';
+  preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';
+  applyCropPreview('hero');
 }
 function renderHeroSettings(){
   const select=$('hero-image-select'); if(!select)return;
@@ -137,7 +153,7 @@ $('hero-image-upload').addEventListener('change',e=>{
   if(!/^image\/(jpeg|png|webp|avif)$/.test(pendingHeroFile.type)){toast('Định dạng ảnh không hỗ trợ.');pendingHeroFile=null;return;}
   if(pendingHeroFile.size>15*1024*1024){toast('Ảnh lớn hơn 15 MB. Hãy resize ảnh trước khi upload.');pendingHeroFile=null;return;}
   const url=URL.createObjectURL(pendingHeroFile);
-  $('hero-preview').style.backgroundImage=`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${url}")`;
+  setHeroPreview(null,url);
   $('hero-upload-status').textContent=`Selected: ${pendingHeroFile.name}`;
   $('hero-save-state').textContent='UNSAVED CHANGES';
 });
@@ -151,6 +167,7 @@ $('save-hero').addEventListener('click',async()=>{
     }
     if(!filename)throw new Error('Hãy chọn hoặc upload một ảnh bìa.');
     siteSettings.heroImage=filename;
+    siteSettings.heroPosition=cropPosition('hero');
     await saveSiteSettings();
     pendingHeroFile=null;$('hero-image-upload').value='';$('hero-upload-status').textContent='';
     renderHeroSettings();
@@ -159,10 +176,12 @@ $('save-hero').addEventListener('click',async()=>{
   finally{button.disabled=false;button.textContent='SAVE HOMEPAGE COVER ↗';}
 });
 function aboutDefaults(){
- return {image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
+ return {image:'photo-06.webp',imagePosition:{x:50,y:35},sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
 }
-function aboutImagePreview(file){
- $('about-preview').style.backgroundImage=file?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("assets/images/${encodeURIComponent(file)}")`:'none';
+function aboutImagePreview(file,localUrl=null){
+ const preview=$('about-preview'),pos=cropPosition('about'),src=localUrl||(file?`assets/images/${encodeURIComponent(file)}`:null);
+ preview.style.backgroundImage=src?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("${src}")`:'none';
+ preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';applyCropPreview('about');
 }
 function renderAboutSettings(){
  const a={...aboutDefaults(),...(siteSettings.about||{})};
@@ -178,7 +197,7 @@ $('about-image-upload').addEventListener('change',e=>{
  pendingAboutFile=e.target.files?.[0]||null;if(!pendingAboutFile)return;
  if(!/^image\/(jpeg|png|webp|avif)$/.test(pendingAboutFile.type)){toast('Định dạng ảnh không hỗ trợ.');pendingAboutFile=null;return;}
  if(pendingAboutFile.size>15*1024*1024){toast('Ảnh lớn hơn 15 MB. Hãy resize ảnh trước khi upload.');pendingAboutFile=null;return;}
- const url=URL.createObjectURL(pendingAboutFile);$('about-preview').style.backgroundImage=`url("${url}")`;
+ const url=URL.createObjectURL(pendingAboutFile);aboutImagePreview(null,url);
  $('about-upload-status').textContent=`Selected: ${pendingAboutFile.name}`;$('about-save-state').textContent='UNSAVED CHANGES';
 });
 ['about-section-label','about-eyebrow','about-title-line1','about-title-line2','about-lead','about-body','about-caption','about-signature','about-signature-sub'].forEach(id=>$(id).addEventListener('input',()=>$('about-save-state').textContent='UNSAVED CHANGES'));
@@ -191,12 +210,31 @@ $('save-about').addEventListener('click',async()=>{
   let filename=$('about-image-select').value;
   if(pendingAboutFile){$('about-upload-status').textContent='Uploading about portrait…';filename=await uploadPhoto(pendingAboutFile,Math.floor(Math.random()*100000));}
   if(!filename)throw new Error('Hãy chọn hoặc upload ảnh cho phần giới thiệu.');
-  a.image=filename;siteSettings.about=a;await saveSiteSettings();
+  a.image=filename;a.imagePosition=cropPosition('about');siteSettings.about=a;await saveSiteSettings();
   pendingAboutFile=null;$('about-image-upload').value='';$('about-upload-status').textContent='';renderAboutSettings();
   monitorPagesPublish('phần giới thiệu photographer');
  }catch(e){console.error(e);toast(`Không cập nhật được phần giới thiệu: ${e.message}`);$('about-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE ABOUT SECTION ↗';}
 });
+
+// Drag directly on each crop frame, or fine-tune with the X/Y sliders.
+function bindCropEditor(kind){
+ const prefix=kind==='hero'?'hero':'about', frame=$(prefix+'-preview');
+ const update=(x,y)=>{
+  const pos={x:Math.round(clampCrop(x)),y:Math.round(clampCrop(y))};
+  if(kind==='hero')siteSettings.heroPosition=pos;else{siteSettings.about={...(siteSettings.about||{}),imagePosition:pos};}
+  applyCropPreview(kind);
+  $(`${prefix}-save-state`).textContent='UNSAVED CHANGES';
+ };
+ ['x','y'].forEach(axis=>$(`${prefix}-position-${axis}`).addEventListener('input',e=>{const p=cropPosition(kind);p[axis]=Number(e.target.value);update(p.x,p.y);}));
+ $(`${prefix}-position-reset`).addEventListener('click',()=>update(50,kind==='hero'?38:35));
+ let drag=null;
+ frame.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;const p=cropPosition(kind);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:p};frame.setPointerCapture(e.pointerId);frame.classList.add('is-dragging');e.preventDefault();});
+ frame.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=frame.getBoundingClientRect();const nx=drag.start.x-(e.clientX-drag.x)/Math.max(1,r.width)*100;const ny=drag.start.y-(e.clientY-drag.y)/Math.max(1,r.height)*100;update(nx,ny);});
+ const stop=e=>{if(drag&&drag.id===e.pointerId){drag=null;frame.classList.remove('is-dragging');}};
+ frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('is-dragging');});
+}
+bindCropEditor('hero');bindCropEditor('about');
 
 function toolsDefaults(){
  return {sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]};
