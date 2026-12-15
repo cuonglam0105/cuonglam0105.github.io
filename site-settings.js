@@ -1,5 +1,5 @@
 window.RAGUNA_SITE_SETTINGS = {
-  "heroImage": "1797324117719-17595-48dfa0c2-cae200d9-43e9-4d65-91c0-ca6a07d737f3.jpeg",
+  "heroImage": "1797330577409-47729-18db551f-cae200d9-43e9-4d65-91c0-ca6a07d737f3.jpeg",
   "about": {
     "image": "1797324663769-72359-55314c87-cae200d9-43e9-4d65-91c0-ca6a07d737f3.jpeg",
     "sectionLabel": "03 / WHO AM I",
