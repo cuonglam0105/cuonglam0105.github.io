@@ -12,18 +12,19 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="cursor-glow" aria-hidden="true"></div>
   <header class="topbar">
     <a class="wordmark" href="#home">RAGUNA<span>®</span></a>
     <nav aria-label="Main navigation">
       <a href="#work">WORK</a><a href="#about">ABOUT</a><a href="#visual-language">VISUAL LANGUAGE</a><a href="#contact">CONTACT</a>
     </nav>
     <a class="availability" href="#contact"><i></i> AVAILABLE FOR CREATIVE WORK</a>
-    <button class="menu-toggle" aria-label="Toggle menu">☰</button>
+    <button class="menu-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
   </header>
 
   <main>
     <section class="hero" id="home">
+      <img class="hero-image" src="assets/images/photo-01.webp" alt="Cosplay portrait photographed by Raguna">
+      <div class="hero-shade"></div>
       <div class="hero-kicker"><span>PHOTOGRAPHY</span><span>VIETNAM · EST. 2026</span></div>
       <div class="hero-title-wrap">
         <p class="eyebrow">A STUDY OF LIGHT, CHARACTER & EMOTION</p>
@@ -34,7 +35,6 @@
         <a class="round-link" href="#work" aria-label="Explore selected work">↓</a>
         <span class="vertical-note">SCROLL TO EXPLORE&nbsp; ↘</span>
       </div>
-      <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
     </section>
 
     <section class="intro section-pad" id="about">
@@ -50,27 +50,22 @@
     </section>
 
     <section class="work section-pad" id="work">
-      <div class="section-label"><span>02 / SELECTED WORK</span><span>2024 — 2026</span></div>
+      <div class="section-label"><span>02 / SELECTED WORK</span><span>PHOTOGRAPHY PORTFOLIO</span></div>
       <div class="section-heading"><h2>THE<br><em>PORTFOLIO</em></h2><p>A collection of characters, worlds<br>and moments seen through my lens.</p></div>
+      <div class="filter-row"><span>SELECTED PHOTOGRAPHS</span><span>11 FRAMES · COSPLAY & PORTRAIT</span></div>
       <div class="gallery-grid">
-        <article class="work-card work-tall">
-          <div class="photo-placeholder tone-blue"><span>ADD YOUR PHOTO</span><small>01 — FEATURED COSPLAY</small></div>
-          <div class="work-meta"><h3>Character Study No. 01</h3><span>COSPLAY / PORTRAIT</span></div>
-        </article>
-        <article class="work-card work-offset">
-          <div class="photo-placeholder tone-warm"><span>ADD YOUR PHOTO</span><small>02 — PORTRAIT</small></div>
-          <div class="work-meta"><h3>Soft Light, Quiet Story</h3><span>PORTRAIT / EDITORIAL</span></div>
-        </article>
-        <article class="work-card">
-          <div class="photo-placeholder tone-green"><span>ADD YOUR PHOTO</span><small>03 — FANTASY</small></div>
-          <div class="work-meta"><h3>Into Another World</h3><span>FANTASY / COSPLAY</span></div>
-        </article>
-        <article class="work-card work-offset">
-          <div class="photo-placeholder tone-violet"><span>ADD YOUR PHOTO</span><small>04 — CINEMATIC</small></div>
-          <div class="work-meta"><h3>After the Last Light</h3><span>CINEMATIC / PORTRAIT</span></div>
-        </article>
+        <button class="work-card card-wide" data-photo="1" aria-label="Open photograph 1"><img src="assets/images/photo-01.webp" alt="Pink-haired cosplay portrait"><span class="image-index">01 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card card-tall" data-photo="2" aria-label="Open photograph 2"><img src="assets/images/photo-02.webp" alt="White-haired cosplay portrait"><span class="image-index">02 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card" data-photo="3" aria-label="Open photograph 3"><img src="assets/images/photo-03.webp" alt="Cosplay portrait in a dark outfit"><span class="image-index">03 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card card-wide" data-photo="4" aria-label="Open photograph 4"><img src="assets/images/photo-04.webp" alt="Two cosplayers in an intimate portrait"><span class="image-index">04 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card" data-photo="5" aria-label="Open photograph 5"><img src="assets/images/photo-05.webp" alt="Cosplay portrait with a black fan"><span class="image-index">05 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card card-tall" data-photo="6" aria-label="Open photograph 6"><img src="assets/images/photo-06.webp" alt="Close-up portrait with sunglasses"><span class="image-index">06 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card" data-photo="7" aria-label="Open photograph 7"><img src="assets/images/photo-07.webp" alt="Cosplay portrait in a red outfit"><span class="image-index">07 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card card-wide" data-photo="8" aria-label="Open photograph 8"><img src="assets/images/photo-08.webp" alt="Light-blue-haired cosplay portrait"><span class="image-index">08 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card card-tall" data-photo="9" aria-label="Open photograph 9"><img src="assets/images/photo-09.webp" alt="Pink-haired fantasy cosplay portrait"><span class="image-index">09 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card" data-photo="10" aria-label="Open photograph 10"><img src="assets/images/photo-10.webp" alt="White-haired cosplay portrait with a hat"><span class="image-index">10 / 11</span><span class="image-open">VIEW ↗</span></button>
+        <button class="work-card card-wide" data-photo="11" aria-label="Open photograph 11"><img src="assets/images/photo-11.webp" alt="Close-up of two cosplayers"><span class="image-index">11 / 11</span><span class="image-open">VIEW ↗</span></button>
       </div>
-      <p class="gallery-note">THESE ARE PLACEHOLDERS — WE'LL REPLACE THEM WITH YOUR PHOTOGRAPHS.</p>
     </section>
 
     <section class="manifesto" id="visual-language">
@@ -97,10 +92,17 @@
       <div class="section-label"><span>05 / GET IN TOUCH</span><span>LET'S MAKE A FRAME MATTER</span></div>
       <p class="eyebrow">HAVE A PROJECT IN MIND?</p>
       <h2>LET'S<br><em>CONNECT.</em></h2>
-      <a class="contact-link" href="mailto:hello@ragunaphotography.com">hello@ragunaphotography.com <b>↗</b></a>
+      <a class="contact-link" href="mailto:hello@ragunaphotography.com">GET IN TOUCH <b>↗</b></a>
       <div class="footer-bottom"><a class="wordmark" href="#home">RAGUNA<span>®</span></a><span>INDEPENDENT PHOTOGRAPHER · VIETNAM</span><span>© 2026 RAGUNA</span></div>
     </footer>
   </main>
+
+  <div class="lightbox" aria-hidden="true" role="dialog" aria-label="Photograph viewer">
+    <button class="lightbox-close" aria-label="Close image viewer">×</button>
+    <button class="lightbox-prev" aria-label="Previous image">←</button>
+    <figure><img src="" alt=""><figcaption><span class="lightbox-count"></span><span>RAGUNA PHOTOGRAPHY</span></figcaption></figure>
+    <button class="lightbox-next" aria-label="Next image">→</button>
+  </div>
   <script src="script.js"></script>
 </body>
 </html>
