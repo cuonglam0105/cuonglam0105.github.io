@@ -119,9 +119,26 @@ menuButton?.addEventListener('click', () => { const open = nav.classList.toggle(
 nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { nav.classList.remove('open'); menuButton?.setAttribute('aria-expanded', 'false'); }));
 
 const projectGrid = document.getElementById('project-grid');
-if (projectGrid && Array.isArray(window.RAGUNA_PROJECTS)) {
-  projectGrid.innerHTML = window.RAGUNA_PROJECTS.map((p, i) => `<a class="project ${i % 3 === 0 ? 'project-large' : 'project-small'}" href="work/${p.slug}/" aria-label="View project ${p.title}"><span class="project-number">${p.number}</span><img src="assets/images/${p.cover}" alt="${p.title} — ${p.category.toLowerCase()}" loading="lazy"><span class="project-caption"><b>${p.title}</b><small>${p.category}</small><i>↗</i></span></a>`).join('');
-  const count = document.getElementById('project-count'); if (count) count.textContent = `${String(window.RAGUNA_PROJECTS.length).padStart(2,'0')} SELECTED PROJECTS`;
+const projectData = Array.isArray(window.RAGUNA_PROJECTS) ? window.RAGUNA_PROJECTS : [];
+const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+if (projectGrid && projectData.length) {
+  const filterRoot = document.getElementById('project-filters');
+  const categories = ['ALL', ...new Set(projectData.map(p => p.category).filter(Boolean))];
+  let activeCategory = 'ALL';
+  const renderProjects = () => {
+    const visible = projectData.filter(p => activeCategory === 'ALL' || p.category === activeCategory);
+    projectGrid.innerHTML = visible.map((p, i) => `<a class="project ${i % 3 === 0 ? 'project-large' : 'project-small'}" href="work/${encodeURIComponent(p.slug)}/" aria-label="View project ${escapeText(p.title)}"><span class="project-number">${escapeText(p.number)}</span><img src="assets/images/${encodeURIComponent(p.cover)}" alt="${escapeText(p.title)} — ${escapeText(p.category)}" loading="lazy"><span class="project-caption"><b>${escapeText(p.title)}</b><small>${escapeText(p.category)}</small><i>↗</i></span></a>`).join('');
+    const count = document.getElementById('project-count'); if (count) count.textContent = `${String(visible.length).padStart(2,'0')} SELECTED PROJECTS`;
+  };
+  if (filterRoot) {
+    filterRoot.innerHTML = categories.map(category => `<button type="button" class="project-filter ${category === 'ALL' ? 'active' : ''}" data-category="${escapeText(category)}">${escapeText(category)}</button>`).join('');
+    filterRoot.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      activeCategory = button.dataset.category;
+      filterRoot.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+      renderProjects();
+    }));
+  }
+  renderProjects();
 }
 const revealItems = document.querySelectorAll('.approach-card, .project, .about-grid, .tool-list>div, .detail-frame');
 if ('IntersectionObserver' in window) { const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: .08 }); revealItems.forEach(item => { item.classList.add('reveal'); observer.observe(item); }); } else revealItems.forEach(item => item.classList.add('is-visible'));

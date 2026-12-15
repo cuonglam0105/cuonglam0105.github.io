@@ -13,3 +13,20 @@
 
 /* Project photo ordering controls */
 .photo-card{transition:border-color .18s,opacity .18s;cursor:grab}.photo-card.is-dragging{opacity:.38;cursor:grabbing}.photo-card.drop-before{box-shadow:inset 4px 0 #c9b995}.photo-card.drop-after{box-shadow:inset -4px 0 #c9b995}.photo-order{position:absolute;top:8px;right:8px;z-index:2;background:#10100fdd;color:#e8dfcd;padding:5px 7px;font:10px "DM Mono",monospace}.drag-handle{position:absolute;top:8px;left:8px;z-index:2;width:30px;height:30px;border:1px solid #c9b99588;background:#10100fdd;color:#e7ddc8;font-size:19px;line-height:1;cursor:grab}.photo-reorder{display:flex;align-items:center;gap:6px}.photo-reorder button{width:28px;height:26px;border:1px solid #514a3d;background:#1b1a17;color:#e8dfcd;cursor:pointer}.photo-reorder button:disabled{opacity:.3;cursor:not-allowed}.photo-reorder span{margin-left:auto;color:#898378;font:8px "DM Mono",monospace;letter-spacing:.08em}@media(hover:hover) and (pointer:fine){.photo-card:hover{border-color:#c9b995}}
+.manager-subhead{margin:28px 0 14px;padding-top:18px;border-top:1px solid var(--line)}.manager-subhead .muted{margin:6px 0 0;max-width:680px}
+
+/* Original-quality upload queue */
+.upload-summary{font:11px 'DM Mono',monospace;color:#c9b995;margin:3px 0 10px;line-height:1.6}
+.upload-progress{height:3px;background:#34322e;overflow:hidden;margin-bottom:10px}
+.upload-progress span{display:block;height:100%;width:0;background:#c9b995;transition:width .25s}
+.upload-items{display:grid;gap:5px;max-height:190px;overflow:auto}
+.upload-item{display:grid;grid-template-columns:100px minmax(0,1fr) 70px;gap:10px;align-items:center;padding:7px 9px;background:#10100f;border:1px solid #302e29;font-size:10px}
+.upload-state{font:9px 'DM Mono',monospace;letter-spacing:.08em;color:#aaa18e}
+.upload-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9d5cc}
+.upload-size{text-align:right;color:#858178;font:9px 'DM Mono',monospace}
+.upload-item.is-uploading{border-color:#8f805e}.upload-item.is-uploading .upload-state{color:#d9c99f}
+.upload-item.is-done .upload-state{color:#a9c59c}.upload-item.is-error{border-color:#754c47}.upload-item.is-error .upload-state{color:#d69b91}
+.photo-card img{background:#171715;min-height:120px}
+@media(max-width:600px){.upload-item{grid-template-columns:78px minmax(0,1fr) 58px}}
+
+.photo-card img.image-load-error{opacity:.25;object-fit:contain}

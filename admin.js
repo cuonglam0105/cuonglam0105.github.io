@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
@@ -262,7 +262,7 @@ function renderList(){
 function selectProject(slug){
  selectedSlug=slug; const p=projects.find(x=>x.slug===slug); if(!p)return;
  $('empty-state').hidden=true; $('project-form').hidden=false; $('editor-heading').textContent=p.title;
- $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||'';
+ $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
  pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); $('save-state').textContent='LOADED';
 }
 function moveProjectPhoto(from,to){
@@ -272,7 +272,7 @@ function moveProjectPhoto(from,to){
 function renderPhotos(){
  const p=projects.find(x=>x.slug===selectedSlug); if(!p)return;
  $('photo-count').textContent=`(${p.images.length})`;
- $('photo-grid').innerHTML=p.images.map((file,i)=>`<div class="photo-card ${p.cover===file?'is-cover':''}" draggable="true" data-photo-index="${i}" aria-label="${esc(file)}, vị trí ${i+1}"><span class="photo-order">${String(i+1).padStart(2,'0')}</span><button type="button" class="drag-handle" aria-label="Kéo để sắp xếp ${esc(file)}" title="Kéo để đổi vị trí">⠿</button><img src="assets/images/${encodeURIComponent(file)}" alt=""><span class="cover-badge" ${p.cover===file?'':'hidden'}>COVER</span><div class="photo-controls"><span class="filename" title="${esc(file)}">${esc(file)}</span><div class="photo-reorder"><button type="button" data-move-up="${i}" ${i===0?'disabled':''} aria-label="Move ${esc(file)} earlier">↑</button><button type="button" data-move-down="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move ${esc(file)} later">↓</button><span>DRAG TO REORDER</span></div><label class="cover-choice"><input type="radio" name="cover" value="${esc(file)}" ${p.cover===file?'checked':''}> Homepage cover</label><button type="button" class="remove-photo" data-remove="${esc(file)}">REMOVE FROM PROJECT ×</button></div></div>`).join('');
+ $('photo-grid').innerHTML=p.images.map((file,i)=>`<div class="photo-card ${p.cover===file?'is-cover':''}" draggable="true" data-photo-index="${i}" aria-label="${esc(file)}, vị trí ${i+1}"><span class="photo-order">${String(i+1).padStart(2,'0')}</span><button type="button" class="drag-handle" aria-label="Kéo để sắp xếp ${esc(file)}" title="Kéo để đổi vị trí">⠿</button><img src="${localPreviewUrls[file]||`assets/images/${encodeURIComponent(file)}`}" loading="lazy" decoding="async" alt="" onerror="this.classList.add('image-load-error')"><span class="cover-badge" ${p.cover===file?'':'hidden'}>COVER</span><div class="photo-controls"><span class="filename" title="${esc(file)}">${esc(file)}</span><div class="photo-reorder"><button type="button" data-move-up="${i}" ${i===0?'disabled':''} aria-label="Move ${esc(file)} earlier">↑</button><button type="button" data-move-down="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move ${esc(file)} later">↓</button><span>DRAG TO REORDER</span></div><label class="cover-choice"><input type="radio" name="cover" value="${esc(file)}" ${p.cover===file?'checked':''}> Homepage cover</label><button type="button" class="remove-photo" data-remove="${esc(file)}">REMOVE FROM PROJECT ×</button></div></div>`).join('');
  const grid=$('photo-grid');let draggedIndex=null;
  grid.querySelectorAll('.photo-card').forEach(card=>{
   card.addEventListener('dragstart',e=>{draggedIndex=Number(card.dataset.photoIndex);card.classList.add('is-dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(draggedIndex));});
@@ -287,16 +287,44 @@ function renderPhotos(){
  grid.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
 }
 function dirty(){$('save-state').textContent='UNSAVED CHANGES';}
-['title','slug','subtitle','category','story'].forEach(id=>$(id).addEventListener('input',dirty));
+['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing'].forEach(id=>$(id)?.addEventListener('input',dirty));
 $('photo-files').addEventListener('change',e=>{pendingFiles=[...e.target.files];$('upload-queue').textContent=pendingFiles.length?`${pendingFiles.length} file(s) selected — ${pendingFiles.map(f=>f.name).join(', ')}`:'';});
-async function uploadPhoto(file, index){
+function validateImageFile(file){
+ const allowed=['image/jpeg','image/png','image/webp','image/avif','image/gif'];
+ if(!allowed.includes(file.type)) throw new Error(`Định dạng không hỗ trợ: ${file.name}`);
+ // Keep the original bytes untouched. GitHub's Contents API and browser previews
+ // work with PNG/JPEG/WebP/AVIF/GIF; no canvas conversion or lossy recompression.
+ if(file.size>50*1024*1024) throw new Error(`${file.name} vượt quá giới hạn 50 MB cho một lần upload qua GitHub API.`);
+}
+function readOriginalAsBase64(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(String(reader.result).split(',')[1]);
+  reader.onerror=()=>reject(new Error(`Không đọc được file ${file.name}.`));
+  reader.readAsDataURL(file); // byte-for-byte original file; deliberately no image processing
+ });
+}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function uploadPhoto(file, index, onStatus=()=>{}){
+ validateImageFile(file);
+ // Decode once before upload to catch corrupt files while preserving the original file.
+ let bitmap;
+ try{bitmap=await createImageBitmap(file);if(!bitmap.width||!bitmap.height)throw new Error('Ảnh không có kích thước hợp lệ.');bitmap.close();}
+ catch(e){throw new Error(`${file.name} không phải ảnh hợp lệ hoặc trình duyệt không đọc được: ${e.message}`);}
  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'');
  const safeBase=slugify(file.name.replace(/\.[^.]+$/,''))||'photo';
- const filename=`${Date.now()}-${index+1}-${safeBase}.${ext}`;
- const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);});
- const base64=String(dataUrl).split(',')[1];
- await putFile(`assets/images/${filename}`,base64,`Add ${filename} to portfolio`,undefined,true);
- return filename;
+ const filename=`${Date.now()}-${index+1}-${crypto.randomUUID().slice(0,8)}-${safeBase}.${ext}`;
+ const base64=await readOriginalAsBase64(file);
+ let lastError;
+ for(let attempt=1;attempt<=3;attempt++){
+  try{
+   onStatus(attempt===1?'Uploading original file…':`Retry ${attempt-1}/2…`);
+   const result=await putFile(`assets/images/${filename}`,base64,`Add original ${filename} to portfolio`,undefined,true);
+   if(result?.content?.size!==undefined&&result.content.size!==file.size) throw new Error(`Kiểm tra dung lượng không khớp (${result.content.size}/${file.size} bytes).`);
+   return filename;
+  }catch(e){lastError=e;if(attempt<3)await wait(900*attempt);}
+ }
+ throw new Error(`Upload thất bại: ${lastError?.message||'Unknown error'}`);
 }
 async function saveProject(){
  const p=projects.find(x=>x.slug===selectedSlug); if(!p)return;
@@ -305,18 +333,29 @@ async function saveProject(){
  if(projects.some(x=>x.slug===newSlug&&x.slug!==p.slug)){toast('Slug này đã được project khác sử dụng.');return;}
  const oldSlug=p.slug; const button=$('save-project');button.disabled=true;button.textContent='SAVING…';
  try{
-  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();
+  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
   if(pendingFiles.length){
-   $('upload-queue').textContent=`Uploading ${pendingFiles.length} photo(s)…`;
-   for(let i=0;i<pendingFiles.length;i++){
-    const f=pendingFiles[i];
-    if(!/^image\/(jpeg|png|webp|avif)$/.test(f.type)) throw new Error(`Định dạng không hỗ trợ: ${f.name}`);
-    if(f.size>15*1024*1024) throw new Error(`${f.name} lớn hơn 15 MB. Hãy resize ảnh trước khi upload.`);
-    const filename=await uploadPhoto(f,i);p.images.push(filename);
-    if(!p.cover)p.cover=filename;
-    $('upload-queue').textContent=`Uploaded ${i+1}/${pendingFiles.length}: ${f.name}`;
+   const queue=[...pendingFiles];let completed=0;const failures=[];
+   $('upload-queue').innerHTML=`<div class="upload-summary">Uploading ${queue.length} original photo(s) — no compression or format conversion.</div><div class="upload-progress"><span id="upload-progress-fill"></span></div><div class="upload-items" id="upload-items"></div>`;
+   const items=$('upload-items');
+   queue.forEach((f,i)=>{const row=document.createElement('div');row.className='upload-item';row.innerHTML=`<span class="upload-state">QUEUED</span><span class="upload-name" title="${esc(f.name)}">${esc(f.name)}</span><span class="upload-size">${(f.size/1024/1024).toFixed(2)} MB</span>`;items.appendChild(row);});
+   for(let i=0;i<queue.length;i++){
+    const f=queue[i],row=items.children[i],state=row.querySelector('.upload-state');
+    try{
+     state.textContent='CHECKING';row.classList.add('is-uploading');
+     const filename=await uploadPhoto(f,i,status=>{state.textContent=status.toUpperCase();});
+     // Show the just-uploaded original locally right away; GitHub Pages/CDN may take a moment to publish it.
+     localPreviewUrls[filename]=URL.createObjectURL(f);
+     p.images.push(filename);if(!p.cover)p.cover=filename;
+     pendingFiles=pendingFiles.filter(file=>file!==f);completed++;row.classList.remove('is-uploading');row.classList.add('is-done');state.textContent='UPLOADED';
+     renderPhotos();
+    }catch(err){row.classList.remove('is-uploading');row.classList.add('is-error');state.textContent='FAILED';row.title=err.message;failures.push(`${f.name}: ${err.message}`);}
+    $('upload-progress-fill').style.width=`${Math.round((i+1)/queue.length*100)}%`;
+    $('upload-queue').querySelector('.upload-summary').textContent=`${completed}/${queue.length} uploaded · ${queue.length-completed} remaining or failed · originals preserved`;
    }
-   pendingFiles=[];$('photo-files').value='';
+   $('photo-files').value='';
+   if(failures.length) throw new Error(`${completed} ảnh đã upload thành công; ${failures.length} ảnh lỗi và vẫn nằm trong hàng chờ để anh thử lại. ${failures.slice(0,2).join(' | ')}`);
+   pendingFiles=[];
   }
   if(!p.images.includes(p.cover))p.cover=p.images[0]||'';
   if(oldSlug!==newSlug){

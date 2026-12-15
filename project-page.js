@@ -21,7 +21,7 @@
   ? galleryPhotos.map((file, i) => {
       const isLarge = i % 3 === 0;
       return `<figure class="detail-frame ${isLarge ? 'frame-large' : 'frame-small'}">
-        <button class="frame-open" type="button" data-image-index="${i}" aria-label="View photograph ${i + 1}">
+        <button class="frame-open" type="button" data-image-index="${i + 1}" aria-label="View photograph ${i + 1}">
           <img src="../../assets/images/${encodeURIComponent(file)}" alt="${escapeHTML(project.title)} — photograph ${String(i + 2).padStart(2, '0')}" loading="lazy">
         </button>
         <figcaption><span>FRAME ${String(i + 2).padStart(2, '0')}</span><span>RAGUNA PHOTOGRAPHY</span></figcaption>
@@ -40,7 +40,7 @@
    <p class="detail-subtitle">${escapeHTML(project.subtitle)}</p>
   </section>
   <div class="detail-hero">
-   <img src="../../assets/images/${encodeURIComponent(project.cover)}" alt="${escapeHTML(project.title)} — cover photograph">
+   <button class="frame-open detail-cover-open" type="button" data-image-index="0" aria-label="View cover photograph"><img src="../../assets/images/${encodeURIComponent(project.cover)}" alt="${escapeHTML(project.title)} — cover photograph"><span>VIEW FULLSCREEN ↗</span></button>
   </div>
   <section class="detail-info">
    <div class="detail-story">
@@ -52,6 +52,13 @@
     <div><span class="mono">CATEGORY</span><b>${escapeHTML(project.category)}</b></div>
     <div><span class="mono">PHOTOGRAPHER</span><b>Raguna</b></div>
     <div><span class="mono">PHOTOGRAPHS</span><b>${String(allPhotos.length).padStart(2, '0')} FRAMES</b></div>
+   </div>
+  </section>
+  <section class="behind-project" ${[project.concept,project.location,project.camera,project.lens,project.lighting,project.editing].some(Boolean) ? '' : 'hidden'}>
+   <div class="behind-heading"><span class="mono">02 / BEHIND THE PROJECT</span><h2>The story<br><em>behind the frame.</em></h2></div>
+   <div class="behind-grid">
+    ${project.concept ? `<article class="behind-concept"><span class="mono">CREATIVE DIRECTION</span><p>${escapeHTML(project.concept)}</p></article>` : ''}
+    ${[['LOCATION',project.location],['CAMERA',project.camera],['LENS',project.lens],['LIGHTING',project.lighting],['POST-PROCESSING',project.editing]].filter(row=>row[1]).map(row=>`<div class="behind-item"><span class="mono">${row[0]}</span><b>${escapeHTML(row[1])}</b></div>`).join('')}
    </div>
   </section>
   <section class="detail-gallery">
@@ -68,11 +75,11 @@
  const counter = dialog?.querySelector('.lightbox-counter');
  let current = 0;
  const show = n => {
-  if (!galleryPhotos.length || !dialog || !lightImg || !counter) return;
-  current = (n + galleryPhotos.length) % galleryPhotos.length;
-  lightImg.src = `../../assets/images/${encodeURIComponent(galleryPhotos[current])}`;
-  lightImg.alt = `${project.title} — photograph ${current + 2}`;
-  counter.textContent = `${String(current + 2).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
+  if (!allPhotos.length || !dialog || !lightImg || !counter) return;
+  current = (n + allPhotos.length) % allPhotos.length;
+  lightImg.src = `../../assets/images/${encodeURIComponent(allPhotos[current])}`;
+  lightImg.alt = `${project.title} — photograph ${current + 1}`;
+  counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
   if (!dialog.open) dialog.showModal();
  };
  root.querySelectorAll('.frame-open').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.imageIndex))));

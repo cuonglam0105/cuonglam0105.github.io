@@ -1,25 +1,44 @@
-# RAGUNA Photography — V12 Project Gallery Layout
+# RAGUNA Photography — V17 Editorial Portfolio Upgrade
 
-This version updates the project detail pages to use an editorial sequence:
+This release builds on V16 and adds:
 
-1. Project title and subtitle.
-2. One large cover photograph at the top.
-3. A project story / information box.
-4. Remaining photographs arranged as one full-width image, then two side-by-side images, repeating.
+## Homepage
+- Dynamic project category filters (ALL plus categories found in `projects.js`).
+- Filtered project count updates automatically.
 
-The cover is shown once and excluded from the lower gallery to avoid duplication. The remaining gallery images are clickable and open in the lightbox. The layout stacks into a single column on mobile.
+## Project detail pages
+- Fullscreen lightbox navigation now includes the cover image and every gallery image.
+- Click the cover or any gallery image to open the viewer; use Previous/Next, arrow keys, or Escape.
+- Added an optional “Behind the Project” editorial section.
+
+## Studio Manager
+Inside each project editor, the new **Project Story / Behind the Project** fields are:
+- Concept / Creative direction
+- Location
+- Camera
+- Lens
+- Lighting
+- Post-processing
+
+Fill in only the details you want to show. Empty fields are automatically omitted from the public project page. Save with **SAVE PROJECT CHANGES**.
 
 ## Deploy
-Upload the contents of this folder to the root of the existing `cuonglam0105.github.io` repository, replacing the previous files, then commit the changes. Existing project data and Studio Manager files are retained.
+1. Extract this ZIP.
+2. Upload all files and folders inside `raguna-v17-work` to the root of the GitHub repository, overwriting the existing files.
+3. Commit the changes to the `main` branch.
+4. Wait for GitHub Pages to finish deploying.
+5. Open `/admin.html`, connect using the existing GitHub token, and edit project metadata.
+
+Existing project records and image collections are retained. Existing V16 drag-and-drop image ordering remains available.
 
 
-## V13 — Contact links refresh
-The homepage contact area now presents TikTok, Facebook, and Website as three clean editorial cards. Public-facing labels use short platform names and brand descriptions instead of printing long raw URLs. The original destinations remain editable from Studio Manager > Contact & Social Links.
+## V18 — Original-quality image upload
+- Uploads preserve the exact original file bytes and original extension. There is **no** WebP conversion, canvas export, resizing, recompression, or lossy quality reduction.
+- Supports JPEG, PNG, WebP, AVIF, and GIF up to 50 MB per file through the GitHub Contents API.
+- Validates that each image can be decoded before upload and verifies the uploaded byte size when GitHub returns it.
+- Uploads a batch sequentially to avoid Git branch update conflicts, with up to two automatic retries per file.
+- Shows per-file queued/uploading/success/failure states and batch progress. Failed files remain queued so they can be retried without re-uploading successful files.
+- Newly uploaded images preview immediately from the local original file while GitHub Pages/CDN finishes publishing the repository asset.
+- Admin collection previews use lazy loading and asynchronous decoding.
 
-## V15 — Approach cards & filmstrip manager
-Studio Manager now includes an **Approach & Slideshow** panel. It lets you edit the section labels, eyebrow, two-line headline and description; customize the label, title, description and image for each of the three approach cards; and select multiple existing project photos for the continuously scrolling horizontal filmstrip. Save writes these settings to `site-settings.js`, preserving the current GitHub-based workflow.
-
-
-## V16 — Project photo ordering
-
-The Studio Manager collection supports drag-and-drop photo ordering. Drag a photo card left or right to set its position, or use the up/down arrow buttons as an accessible alternative. The order is stored in the project `images` array when **Save Project Changes** is clicked and is reflected in the project detail gallery. The selected cover remains the top hero image and is excluded from the additional gallery.
+**Quality note:** Original quality is prioritized over file size. Large original files therefore take longer to upload and use more repository bandwidth/storage. The public site still displays the original uploaded files; no lower-quality derivative is substituted.

@@ -40,6 +40,7 @@
   <section class="portfolio section-shell" id="work">
     <div class="section-top"><span>02&nbsp; / &nbsp;PORTFOLIO</span><span>SELECTED WORK · 2026</span></div>
     <div class="portfolio-head"><div><p class="mono eyebrow">// MY WORKS</p><h2>Selected<br><em>frames.</em></h2></div><div class="portfolio-intro"><p>A collection of characters, colors and fleeting moments — captured with a cinematic eye.</p><span class="mono">COSPLAY / PORTRAIT / EDITORIAL</span></div></div>
+    <div class="project-filters" id="project-filters" aria-label="Filter projects"></div>
     <div class="project-grid project-grid-editorial" id="project-grid" aria-live="polite"></div>
     <div class="portfolio-end"><span class="mono" id="project-count">08 SELECTED PROJECTS</span><a href="#contact">HAVE A STORY IN MIND? <b>↗</b></a></div>
   </section>
@@ -70,5 +71,11 @@
     </div>
     <div class="footer-bottom"><a class="brand" href="./">RAGUNA<span>®</span></a><span>PHOTOGRAPHER / VISUAL STORYTELLER</span><a href="#home">BACK TO TOP ↑</a><span>© 2026 RAGUNA</span></div></footer>
 </main>
+<dialog class="home-lightbox" id="home-lightbox" aria-label="Project photograph viewer">
+  <button type="button" class="home-lightbox-close" aria-label="Close">×</button>
+  <button type="button" class="home-lightbox-prev" aria-label="Previous photograph">←</button>
+  <figure><img alt="Selected RAGUNA photograph"><figcaption><span class="home-lightbox-title"></span><span class="home-lightbox-count"></span></figcaption></figure>
+  <button type="button" class="home-lightbox-next" aria-label="Next photograph">→</button>
+</dialog>
 <script src="projects.js"></script><script src="site-settings.js"></script><script src="script.js"></script>
 </body></html>
