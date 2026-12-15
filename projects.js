@@ -54,15 +54,18 @@ window.RAGUNA_PROJECTS = [
     ]
   },
   {
-    "slug": "crimson-veil",
+    "slug": "ada-resident-evil",
     "number": "05",
-    "title": "Crimson Veil",
-    "subtitle": "DARK EDITORIAL",
+    "title": "Ada - Resident Evil",
+    "subtitle": "Ada - Resident Evil",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A dramatic portrait built around deep crimson tones, intricate textures and a mysterious mood.",
     "cover": "photo-05.webp",
     "images": [
-      "photo-05.webp"
+      "photo-05.webp",
+      "1797311350157-1-76f90570-dd38-4f12-9c15-5fb48d68c8f5-masked.png",
+      "1797311353936-2-6802a358-82a3-46f0-baa9-152e91009bd4-masked.png",
+      "1797311357136-3-99baee52-1bb2-4649-b97d-70c60e3a1b97-masked.png"
     ]
   },
   {
