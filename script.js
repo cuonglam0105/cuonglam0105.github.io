@@ -143,3 +143,24 @@ if (projectGrid && projectData.length) {
 }
 const revealItems = document.querySelectorAll('.approach-card, .project, .about-grid, .tool-list>div, .detail-frame');
 if ('IntersectionObserver' in window) { const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: .08 }); revealItems.forEach(item => { item.classList.add('reveal'); observer.observe(item); }); } else revealItems.forEach(item => item.classList.add('is-visible'));
+
+
+/* V27 — homepage SEO, canonical metadata and structured data. */
+(() => {
+  const seo = window.RAGUNA_SITE_SETTINGS?.seo || {};
+  const base = (seo.url || location.origin + '/').replace(/\/+$/, '/') ;
+  const title = seo.title || 'RAGUNA Photography — Cinematic Cosplay Portraits';
+  const description = seo.description || 'RAGUNA Photography — cinematic cosplay portraits and visual storytelling by Raguna.';
+  const imageFile = seo.image || window.RAGUNA_SITE_SETTINGS?.heroImage || '';
+  const image = imageFile ? new URL(`assets/images/${encodeURIComponent(imageFile)}`, base).href : '';
+  const setMeta = (key,value,property=false) => {if(!value)return;const attr=property?'property':'name';let node=document.head.querySelector(`meta[${attr}="${key}"]`);if(!node){node=document.createElement('meta');node.setAttribute(attr,key);document.head.appendChild(node);}node.setAttribute('content',value);};
+  document.title=title;setMeta('description',description);setMeta('author',seo.author||'Raguna');setMeta('keywords',seo.keywords||'');
+  setMeta('og:type','website',true);setMeta('og:title',title,true);setMeta('og:description',description,true);setMeta('og:url',base,true);setMeta('og:site_name','RAGUNA Photography',true);setMeta('og:image',image,true);setMeta('og:image:alt',title,true);
+  setMeta('twitter:card','summary_large_image');setMeta('twitter:title',title);setMeta('twitter:description',description);setMeta('twitter:image',image);
+  let canonical=document.head.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical);}canonical.href=base;
+  if(seo.verification)setMeta('google-site-verification',seo.verification);
+  if(seo.indexing===false)setMeta('robots','noindex,nofollow');else setMeta('robots','index,follow,max-image-preview:large');
+  const old=document.getElementById('raguna-v27-website-schema');if(old)old.remove();
+  const schema={'@context':'https://schema.org','@type':'Photograph','name':title,'description':description,'url':base,'image':image||undefined,'creator':{'@type':'Person','name':seo.author||'Raguna'},'inLanguage':'en'};
+  const script=document.createElement('script');script.id='raguna-v27-website-schema';script.type='application/ld+json';script.textContent=JSON.stringify(schema);document.head.appendChild(script);
+})();

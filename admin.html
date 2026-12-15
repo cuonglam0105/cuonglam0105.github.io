@@ -27,6 +27,34 @@
 
   <section id="manager" hidden>
     <div class="status-row"><span id="connection-status">CONNECTED</span><button id="disconnect" class="text-btn">DISCONNECT</button></div>
+    <section class="panel v27-site-seo" id="site-seo-panel">
+      <div class="panel-head"><div><p class="eyebrow">V27 / SEARCH VISIBILITY</p><h2>Website SEO & social identity</h2><p class="muted">Quản lý cách RAGUNA xuất hiện trên Google, Facebook, Zalo và các nền tảng chia sẻ liên kết.</p></div><span class="save-state" id="site-seo-state">CURRENT SETTINGS</span></div>
+      <div class="v27-seo-grid">
+        <div class="v27-seo-fields">
+          <label>Website title <input id="site-seo-title" maxlength="65" placeholder="RAGUNA Photography — Cinematic Cosplay Portraits"></label>
+          <div class="v27-counter"><span id="site-title-count">0 / 60</span><span>Khuyến nghị 30–60 ký tự</span></div>
+          <label>Meta description <textarea id="site-seo-description" rows="3" maxlength="180" placeholder="Independent photographer capturing characters, atmosphere and expressive light."></textarea></label>
+          <div class="v27-counter"><span id="site-description-count">0 / 160</span><span>Khuyến nghị 120–160 ký tự</span></div>
+          <label>Website canonical URL <input id="site-seo-url" type="url" placeholder="https://cuonglam0105.github.io/"></label>
+          <div class="form-grid">
+            <label>Brand / author<input id="site-seo-author" maxlength="80" placeholder="Raguna"></label>
+            <label>Keywords<input id="site-seo-keywords" maxlength="240" placeholder="cosplay photography, cinematic portrait..."></label>
+          </div>
+          <label>Google Search Console verification token <input id="site-seo-verification" maxlength="200" placeholder="Paste the verification content value (optional)"></label>
+          <label class="v27-index-toggle"><input id="site-seo-indexing" type="checkbox"><span><b>Allow search engines to index this website</b><small>When disabled, robots.txt and homepage robots metadata discourage indexing.</small></span></label>
+          <div class="actions"><button type="button" id="save-site-seo" class="btn primary">SAVE SEO & GENERATE SITEMAP ↗</button></div>
+          <p class="hint" id="site-seo-result">Sitemap.xml and robots.txt will be generated in the repository root when saved.</p>
+        </div>
+        <aside class="v27-social-preview">
+          <p class="eyebrow">LIVE SEARCH PREVIEW</p>
+          <div class="v27-google-preview"><small id="seo-preview-url">cuonglam0105.github.io</small><b id="seo-preview-title">RAGUNA Photography</b><p id="seo-preview-description">Your website description will appear here.</p></div>
+          <p class="eyebrow">SOCIAL SHARE IMAGE</p>
+          <label>Preview image<select id="site-seo-image"><option value="">Use homepage hero image</option></select></label>
+          <div class="v27-og-preview"><img id="site-seo-image-preview" alt="Social preview"><div><small>RAGUNA PHOTOGRAPHY</small><b id="og-preview-title">RAGUNA Photography</b><span id="og-preview-domain">cuonglam0105.github.io</span></div></div>
+          <p class="hint">Khuyến nghị ảnh ngang 1200 × 630 px. Ảnh gốc được giữ nguyên, không nén hay chuyển định dạng.</p>
+        </aside>
+      </div>
+    </section>
     <section class="panel hero-settings-panel">
       <div class="panel-head"><div><p class="eyebrow">02 / HOMEPAGE HERO</p><h2>Hero cover image</h2><p class="muted">Chọn ảnh nền lớn phía sau dòng chữ “IMAGINE. CAPTURE. FEEL.” trên homepage.</p></div><span class="save-state" id="hero-save-state">CURRENT COVER</span></div>
       <div class="hero-settings-grid">
@@ -165,7 +193,14 @@
             <label>SEO title<input id="seo-title" maxlength="100" placeholder="Project title — RAGUNA Photography"></label>
             <label>Meta description<textarea id="seo-description" rows="3" maxlength="180" placeholder="A concise description for search and social previews..."></textarea></label>
             <label>Social preview image<select id="seo-image"><option value="">Use project cover</option></select></label>
-            <p class="hint">Để trống các trường SEO sẽ tự dùng title, story và cover của project.</p>
+            <div class="form-grid v27-project-seo-grid">
+              <label>Open Graph title<input id="seo-og-title" maxlength="100" placeholder="Uses SEO title when empty"></label>
+              <label>Twitter title<input id="seo-twitter-title" maxlength="100" placeholder="Uses Open Graph title when empty"></label>
+              <label>Canonical URL override<input id="seo-canonical" type="url" maxlength="240" placeholder="Leave empty to use this project URL"></label>
+              <label>Social image alt text<input id="seo-image-alt" maxlength="180" placeholder="Describe the image for accessibility"></label>
+            </div>
+            <label>Open Graph / Twitter description<textarea id="seo-og-description" rows="2" maxlength="180" placeholder="Uses meta description when empty"></textarea></label>
+            <p class="hint">Để trống các trường nâng cao sẽ tự kế thừa SEO title, description và cover. Không cần điền mọi trường.</p>
           </section>
           <div class="manager-subhead"><p class="eyebrow">PROJECT STORY / BEHIND THE PROJECT</p><p class="muted">Thông tin hậu trường sẽ hiển thị trong trang chi tiết project. Để trống mục nào thì mục đó sẽ tự ẩn.</p></div>
           <div class="form-grid">

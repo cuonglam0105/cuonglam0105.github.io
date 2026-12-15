@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},seo:{title:'RAGUNA Photography — Cinematic Cosplay Portraits',description:'RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.',url:'https://cuonglam0105.github.io/',author:'Raguna',keywords:'cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography',image:'',verification:'',indexing:true},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
@@ -46,6 +46,8 @@ async function loadSiteSettings(){
   siteSettings.contact={...(siteSettings.contact||{})};
   siteSettings.portfolio={...(siteSettings.portfolio||{})};
   siteSettings.approach={...(siteSettings.approach||{})};
+  siteSettings.seo={title:'RAGUNA Photography — Cinematic Cosplay Portraits',description:'RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.',url:'https://cuonglam0105.github.io/',author:'Raguna',keywords:'cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography',indexing:true,...(siteSettings.seo||{})};
+  renderSiteSeoSettings();
   renderHeroSettings();
   renderAboutSettings();
   renderToolsSettings();
@@ -62,6 +64,46 @@ async function saveSiteSettings(){
 function allAvailableImages(){
   return [...new Set(projects.flatMap(p=>p.images||[]))].sort((a,b)=>a.localeCompare(b));
 }
+function siteSeoDefaults(){return {title:'RAGUNA Photography — Cinematic Cosplay Portraits',description:'RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.',url:'https://cuonglam0105.github.io/',author:'Raguna',keywords:'cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography',image:'',verification:'',indexing:true};}
+function renderSiteSeoSettings(){
+ const seo={...siteSeoDefaults(),...(siteSettings.seo||{})};
+ $('site-seo-title').value=seo.title||'';$('site-seo-description').value=seo.description||'';$('site-seo-url').value=seo.url||'';$('site-seo-author').value=seo.author||'';$('site-seo-keywords').value=seo.keywords||'';$('site-seo-verification').value=seo.verification||'';$('site-seo-indexing').checked=seo.indexing!==false;
+ const images=allAvailableImages();if(siteSettings.heroImage&&!images.includes(siteSettings.heroImage))images.unshift(siteSettings.heroImage);if(seo.image&&!images.includes(seo.image))images.unshift(seo.image);
+ $('site-seo-image').innerHTML='<option value="">Use homepage hero image</option>'+images.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('');$('site-seo-image').value=seo.image||'';
+ updateSiteSeoPreview();$('site-seo-state').textContent='CURRENT SETTINGS';
+}
+function updateSiteSeoPreview(){
+ const title=$('site-seo-title').value.trim()||'RAGUNA Photography';const desc=$('site-seo-description').value.trim()||'Your website description will appear here.';const url=$('site-seo-url').value.trim()||'https://cuonglam0105.github.io/';
+ $('site-title-count').textContent=`${$('site-seo-title').value.length} / 60`;$('site-description-count').textContent=`${$('site-seo-description').value.length} / 160`;
+ $('seo-preview-title').textContent=title;$('seo-preview-description').textContent=desc;
+ try{$('seo-preview-url').textContent=new URL(url).hostname;}catch(_){$('seo-preview-url').textContent=url;}
+ $('og-preview-title').textContent=title; $('og-preview-domain').textContent=$('seo-preview-url').textContent;
+ const file=$('site-seo-image').value||siteSettings.heroImage||'';$('site-seo-image-preview').src=file?`assets/images/${encodeURIComponent(file)}`:'';$('site-seo-image-preview').style.display=file?'block':'none';
+}
+['site-seo-title','site-seo-description','site-seo-url','site-seo-author','site-seo-keywords','site-seo-verification','site-seo-indexing','site-seo-image'].forEach(id=>$(id)?.addEventListener('input',()=>{$('site-seo-state').textContent='UNSAVED CHANGES';updateSiteSeoPreview();}));
+$('site-seo-image')?.addEventListener('change',()=>{$('site-seo-state').textContent='UNSAVED CHANGES';updateSiteSeoPreview();});
+function xmlEscape(value){return String(value||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));}
+function buildSitemap(baseUrl){
+ const root=baseUrl.replace(/\/+$/,'')+'/';const urls=[root,...projects.filter(p=>(p.status||'published')==='published'&&p.published!==false&&!p.archived).map(p=>root+'work/'+encodeURIComponent(p.slug)+'/')];
+ const today=new Date().toISOString().slice(0,10);return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url,i)=>`  <url><loc>${xmlEscape(url)}</loc><lastmod>${today}</lastmod><changefreq>${i===0?'weekly':'monthly'}</changefreq><priority>${i===0?'1.0':'0.7'}</priority></url>`).join('\n')}\n</urlset>\n`;
+}
+$('save-site-seo')?.addEventListener('click',async()=>{
+ const button=$('save-site-seo');button.disabled=true;button.textContent='SAVING & GENERATING…';
+ try{
+  const rawUrl=$('site-seo-url').value.trim();let parsed;try{parsed=new URL(rawUrl);}catch(_){throw new Error('Website canonical URL chưa hợp lệ.');}if(!['https:','http:'].includes(parsed.protocol))throw new Error('Website URL phải dùng HTTP hoặc HTTPS.');
+  const seo={title:$('site-seo-title').value.trim(),description:$('site-seo-description').value.trim(),url:parsed.origin+parsed.pathname.replace(/\/*$/,'/'),author:$('site-seo-author').value.trim(),keywords:$('site-seo-keywords').value.trim(),image:$('site-seo-image').value,verification:$('site-seo-verification').value.trim(),indexing:$('site-seo-indexing').checked};
+  if(!seo.title)throw new Error('Website title không được để trống.');if(!seo.description)throw new Error('Meta description không được để trống.');
+  siteSettings.seo=seo;await saveSiteSettings();
+  const base=seo.url.replace(/\/+$/,'');const robots=seo.indexing?`User-agent: *\nAllow: /\nDisallow: /admin.html\nSitemap: ${base}/sitemap.xml\n`:`User-agent: *\nDisallow: /\n`;
+  let sitemapSha;try{sitemapSha=(await getFile('sitemap.xml')).sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}
+  await putFile('sitemap.xml',buildSitemap(base),'Generate SEO sitemap',sitemapSha);
+  let robotsSha;try{robotsSha=(await getFile('robots.txt')).sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}
+  await putFile('robots.txt',robots,'Update robots.txt',robotsSha);
+  renderSiteSeoSettings();$('site-seo-result').textContent=`Đã lưu SEO, tạo sitemap.xml với ${projects.filter(p=>(p.status||'published')==='published'&&p.published!==false&&!p.archived).length+1} URL và cập nhật robots.txt.`;
+  toast('Đã lưu SEO và tạo sitemap.xml / robots.txt. GitHub Pages sẽ publish sau khi build xong.');
+ }catch(e){console.error(e);$('site-seo-state').textContent='SAVE FAILED';toast(`Không lưu được SEO: ${e.message}`);}
+ finally{button.disabled=false;button.textContent='SAVE SEO & GENERATE SITEMAP ↗';}
+});
 function setHeroPreview(file){
   const preview=$('hero-preview');
   preview.style.backgroundImage=file?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("assets/images/${encodeURIComponent(file)}")`:'none';
@@ -266,7 +308,7 @@ function renderProjectControls(p){
  $('project-status-badge').textContent=statusLabel(p);$('project-status-badge').className=`v26-status-badge ${p.status||'published'}`;
  const options=[...new Set([...(p.images||[]),p.cover,p.seoImage].filter(Boolean))];
  $('seo-image').innerHTML='<option value="">Use project cover</option>'+options.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('');
- $('seo-title').value=p.seoTitle||'';$('seo-description').value=p.seoDescription||'';$('seo-image').value=p.seoImage||'';
+ $('seo-title').value=p.seoTitle||'';$('seo-description').value=p.seoDescription||'';$('seo-image').value=p.seoImage||'';$('seo-og-title').value=p.ogTitle||'';$('seo-og-description').value=p.ogDescription||'';$('seo-twitter-title').value=p.twitterTitle||'';$('seo-canonical').value=p.canonicalUrl||'';$('seo-image-alt').value=p.seoImageAlt||'';
  $('publish-project').textContent=(p.status==='published'?'PUBLISHED ✓':'PUBLISH');
  $('archive-project').textContent=(p.status==='archived'?'UNARCHIVE':'ARCHIVE');
 }
@@ -357,7 +399,7 @@ async function saveProject(){
  const oldSlug=p.slug; const button=$('save-project');button.disabled=true;button.textContent='SAVING…';
  try{
   p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
-  p.status=$('project-status').value||p.status||'published';p.published=p.status==='published';p.archived=p.status==='archived';p.featured=$('project-featured').checked;p.seoTitle=$('seo-title').value.trim();p.seoDescription=$('seo-description').value.trim();p.seoImage=$('seo-image').value||'';if(p.featured)projects.forEach(other=>{if(other!==p)other.featured=false;});
+  p.status=$('project-status').value||p.status||'published';p.published=p.status==='published';p.archived=p.status==='archived';p.featured=$('project-featured').checked;p.seoTitle=$('seo-title').value.trim();p.seoDescription=$('seo-description').value.trim();p.seoImage=$('seo-image').value||'';p.ogTitle=$('seo-og-title').value.trim();p.ogDescription=$('seo-og-description').value.trim();p.twitterTitle=$('seo-twitter-title').value.trim();p.canonicalUrl=$('seo-canonical').value.trim();p.seoImageAlt=$('seo-image-alt').value.trim();if(p.featured)projects.forEach(other=>{if(other!==p)other.featured=false;});
   if(pendingFiles.length){
    const queue=[...pendingFiles];let completed=0;const failures=[];
    $('upload-queue').innerHTML=`<div class="upload-summary">Uploading ${queue.length} original photo(s) — no compression or format conversion.</div><div class="upload-progress"><span id="upload-progress-fill"></span></div><div class="upload-items" id="upload-items"></div>`;

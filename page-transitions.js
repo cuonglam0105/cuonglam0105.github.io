@@ -30,7 +30,7 @@
     // V26 CMS runtime is loaded after project-page.js on every project detail page.
     if (document.querySelector('#project-root') && !document.querySelector('script[data-raguna-cms-runtime]')) {
       const cmsRuntime = document.createElement('script');
-      cmsRuntime.src = '../../project-cms-runtime.js?v=26';
+      cmsRuntime.src = '../../project-cms-runtime.js?v=27';
       cmsRuntime.dataset.ragunaCmsRuntime = 'true';
       document.body.appendChild(cmsRuntime);
     }
