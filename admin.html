@@ -92,6 +92,35 @@
       </div>
     </section>
 
+    <section class="panel portfolio-settings-panel">
+      <div class="panel-head"><div><p class="eyebrow">06 / PORTFOLIO INTRO</p><h2>Selected frames section</h2><p class="muted">Chỉnh tiêu đề lớn và đoạn giới thiệu nằm cạnh tiêu đề ở đầu khu vực Portfolio.</p></div><span class="save-state" id="portfolio-save-state">CURRENT CONTENT</span></div>
+      <div class="portfolio-fields">
+        <div class="form-grid">
+          <label>Tiêu đề dòng 1<input id="portfolio-title-line1" maxlength="60" placeholder="Selected"></label>
+          <label>Tiêu đề dòng 2<input id="portfolio-title-line2" maxlength="60" placeholder="frames."></label>
+        </div>
+        <label>Dòng mô tả<textarea id="portfolio-description" rows="3" maxlength="500" placeholder="A collection of characters..."></textarea></label>
+        <div class="actions"><button type="button" id="save-portfolio" class="btn primary">SAVE PORTFOLIO INTRO ↗</button></div>
+      </div>
+    </section>
+
+    <section class="panel approach-settings-panel">
+      <div class="panel-head"><div><p class="eyebrow">07 / APPROACH & FILMSTRIP</p><h2>The approach section</h2><p class="muted">Chỉnh tiêu đề, nội dung giới thiệu, 3 thẻ Light / Character / Emotion và chọn ảnh cho dải slideshow chạy ngang.</p></div><span class="save-state" id="approach-save-state">CURRENT CONTENT</span></div>
+      <div class="portfolio-fields">
+        <div class="form-grid"><label>Nhãn bên trái<input id="approach-section-label" maxlength="80"></label><label>Nhãn bên phải<input id="approach-section-kicker" maxlength="80"></label></div>
+        <label>Eyebrow<input id="approach-eyebrow" maxlength="100"></label>
+        <div class="form-grid"><label>Tiêu đề dòng 1<input id="approach-title-line1" maxlength="100"></label><label>Tiêu đề dòng 2<input id="approach-title-line2" maxlength="100"></label></div>
+        <label>Đoạn mô tả<textarea id="approach-description" rows="3" maxlength="600"></textarea></label>
+        <div class="approach-editor-grid">
+          <div class="approach-editor-card"><h3>01 / CARD ONE</h3><label>Nhãn<input id="approach-card1-label" maxlength="60"></label><label>Tiêu đề<input id="approach-card1-title" maxlength="80"></label><label>Mô tả<textarea id="approach-card1-description" rows="2" maxlength="240"></textarea></label><label>Ảnh<select id="approach-card1-image"></select></label></div>
+          <div class="approach-editor-card"><h3>02 / CARD TWO</h3><label>Nhãn<input id="approach-card2-label" maxlength="60"></label><label>Tiêu đề<input id="approach-card2-title" maxlength="80"></label><label>Mô tả<textarea id="approach-card2-description" rows="2" maxlength="240"></textarea></label><label>Ảnh<select id="approach-card2-image"></select></label></div>
+          <div class="approach-editor-card"><h3>03 / CARD THREE</h3><label>Nhãn<input id="approach-card3-label" maxlength="60"></label><label>Tiêu đề<input id="approach-card3-title" maxlength="80"></label><label>Mô tả<textarea id="approach-card3-description" rows="2" maxlength="240"></textarea></label><label>Ảnh<select id="approach-card3-image"></select></label></div>
+        </div>
+        <div class="filmstrip-editor"><h3>Filmstrip / Slideshow ngang</h3><p class="muted">Tick những ảnh muốn xuất hiện. Có thể chọn nhiều ảnh; thứ tự hiển thị theo thứ tự anh chọn.</p><div id="filmstrip-image-choices" class="filmstrip-image-choices"></div></div>
+        <div class="actions"><button type="button" id="save-approach" class="btn primary">SAVE APPROACH & SLIDESHOW ↗</button></div>
+      </div>
+    </section>
+
     <section class="panel contact-settings-panel">
       <div class="panel-head"><div><p class="eyebrow">05 / LET'S CONNECT</p><h2>Contact & social links</h2><p class="muted">Quản lý các đường dẫn TikTok, Facebook và website hiển thị ở cuối homepage.</p></div><span class="save-state" id="contact-save-state">CURRENT LINKS</span></div>
       <div class="contact-fields">

@@ -4,6 +4,20 @@ if (heroCover) {
   document.querySelector('.hero')?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
 }
 
+// Portfolio heading and introduction are managed from Studio Manager.
+const portfolioSettings = window.RAGUNA_SITE_SETTINGS?.portfolio;
+if (portfolioSettings) {
+  const portfolio = document.querySelector('.portfolio');
+  const title = portfolio?.querySelector('.portfolio-head h2');
+  if (title) {
+    const first = document.createElement('span'); first.textContent = portfolioSettings.titleLine1 || 'Selected';
+    const second = document.createElement('em'); second.textContent = portfolioSettings.titleLine2 || 'frames.';
+    title.replaceChildren(first, document.createElement('br'), second);
+  }
+  const description = portfolio?.querySelector('.portfolio-intro p');
+  if (description && typeof portfolioSettings.description === 'string') description.textContent = portfolioSettings.description;
+}
+
 // About / photographer section content is managed from Studio Manager.
 const aboutSettings = window.RAGUNA_SITE_SETTINGS?.about;
 if (aboutSettings) {
@@ -62,18 +76,39 @@ if (contactSettings) {
   if (social) {
     const heading = social.querySelector('.social-heading');
     if (heading && typeof contactSettings.heading === 'string') heading.textContent = contactSettings.heading;
-    const urls = [contactSettings.tiktok, contactSettings.facebook, contactSettings.website];
-    social.querySelectorAll('a').forEach((link, i) => {
-      const url = urls[i];
+    const urls = {tiktok:contactSettings.tiktok, facebook:contactSettings.facebook, website:contactSettings.website};
+    social.querySelectorAll('[data-social]').forEach(link => {
+      const url = urls[link.dataset.social];
       if (typeof url === 'string' && url.trim()) {
         link.href = url.trim();
-        const display = link.querySelector('b');
-        if (display) display.textContent = url.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
         link.hidden = false;
       } else {
         link.hidden = true;
       }
     });
+  }
+}
+
+// Approach cards and the horizontal filmstrip are managed from Studio Manager.
+const approachSettings = window.RAGUNA_SITE_SETTINGS?.approach;
+if (approachSettings) {
+  const section = document.querySelector('.intro');
+  const setText = (el, value) => { if (el && typeof value === 'string') el.textContent = value; };
+  const top = section?.querySelector('.section-top');
+  if (top) { const spans=top.querySelectorAll('span'); setText(spans[0],approachSettings.sectionLabel); setText(spans[1],approachSettings.kicker); }
+  setText(section?.querySelector('.intro-heading .eyebrow'),approachSettings.eyebrow);
+  const title=section?.querySelector('.intro-heading h2');
+  if(title){const first=document.createElement('span');first.textContent=approachSettings.titleLine1||'More than a frame.';const second=document.createElement('em');second.textContent=approachSettings.titleLine2||'A world to feel.';title.replaceChildren(first,document.createElement('br'),second);}
+  setText(section?.querySelector('.intro-desc'),approachSettings.description);
+  if(Array.isArray(approachSettings.cards)) approachSettings.cards.slice(0,3).forEach((card,i)=>{
+    const article=section?.querySelectorAll('.approach-card')[i];if(!article)return;
+    setText(article.querySelector('.mono'),card.label);setText(article.querySelector('h3'),card.title);setText(article.querySelector('p'),card.description);
+    const img=article.querySelector('img');if(img&&card.image)img.src=`assets/images/${encodeURIComponent(card.image)}`;
+  });
+  const strip=document.querySelector('.filmstrip-track');
+  if(strip&&Array.isArray(approachSettings.filmstrip)&&approachSettings.filmstrip.length){
+    const files=approachSettings.filmstrip;const makeImage=(file,i)=>{const img=document.createElement('img');img.src=`assets/images/${encodeURIComponent(file)}`;img.alt=`Selected photographic moment ${i+1}`;img.loading='lazy';return img;};
+    strip.replaceChildren(...files.map(makeImage),...files.map((file,i)=>makeImage(file,i+files.length)));
   }
 }
 

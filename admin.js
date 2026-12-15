@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
@@ -43,10 +43,14 @@ async function loadSiteSettings(){
   siteSettings.about={...(siteSettings.about||{})};
   siteSettings.tools={...(siteSettings.tools||{})};
   siteSettings.contact={...(siteSettings.contact||{})};
+  siteSettings.portfolio={...(siteSettings.portfolio||{})};
+  siteSettings.approach={...(siteSettings.approach||{})};
   renderHeroSettings();
   renderAboutSettings();
   renderToolsSettings();
   renderContactSettings();
+  renderPortfolioSettings();
+  renderApproachSettings();
 }
 async function saveSiteSettings(){
   let sha;
@@ -161,6 +165,63 @@ $('save-tools').addEventListener('click',async()=>{
   toast('Đã cập nhật Tools & Process. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Tools & Process: ${e.message}`);$('tools-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE TOOLS & PROCESS ↗';}
+});
+
+function portfolioDefaults(){
+ return {titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'};
+}
+function renderPortfolioSettings(){
+ const p={...portfolioDefaults(),...(siteSettings.portfolio||{})};
+ $('portfolio-title-line1').value=p.titleLine1||'';
+ $('portfolio-title-line2').value=p.titleLine2||'';
+ $('portfolio-description').value=p.description||'';
+ $('portfolio-save-state').textContent='CURRENT CONTENT';
+}
+['portfolio-title-line1','portfolio-title-line2','portfolio-description'].forEach(id=>$(id).addEventListener('input',()=>$('portfolio-save-state').textContent='UNSAVED CHANGES'));
+$('save-portfolio').addEventListener('click',async()=>{
+ const button=$('save-portfolio');button.disabled=true;button.textContent='SAVING…';
+ try{
+  const p={...portfolioDefaults(),...(siteSettings.portfolio||{})};
+  p.titleLine1=$('portfolio-title-line1').value.trim();
+  p.titleLine2=$('portfolio-title-line2').value.trim();
+  p.description=$('portfolio-description').value.trim();
+  if(!p.titleLine1||!p.titleLine2||!p.description) throw new Error('Vui lòng nhập đủ hai dòng tiêu đề và mô tả.');
+  siteSettings.portfolio=p;await saveSiteSettings();renderPortfolioSettings();
+  toast('Đã cập nhật Portfolio intro. GitHub Pages sẽ publish sau khi build xong.');
+ }catch(e){console.error(e);toast(`Không cập nhật được Portfolio intro: ${e.message}`);$('portfolio-save-state').textContent='SAVE FAILED';}
+ finally{button.disabled=false;button.textContent='SAVE PORTFOLIO INTRO ↗';}
+});
+
+function approachDefaults(){
+ return {sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']};
+}
+function renderApproachSettings(){
+ const a={...approachDefaults(),...(siteSettings.approach||{})};
+ $('approach-section-label').value=a.sectionLabel||'';$('approach-section-kicker').value=a.kicker||'';$('approach-eyebrow').value=a.eyebrow||'';
+ $('approach-title-line1').value=a.titleLine1||'';$('approach-title-line2').value=a.titleLine2||'';$('approach-description').value=a.description||'';
+ const images=allAvailableImages();
+ (a.cards||approachDefaults().cards).forEach((card,i)=>{
+  const n=i+1;['label','title','description'].forEach(key=>{const el=$(`approach-card${n}-${key}`);if(el)el.value=card[key]||'';});
+  const select=$(`approach-card${n}-image`);if(select){const opts=[...new Set([card.image,...images].filter(Boolean))];select.innerHTML=opts.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('');select.value=card.image||opts[0]||'';}
+ });
+ const chosen=new Set(a.filmstrip||approachDefaults().filmstrip);const wrap=$('filmstrip-image-choices');
+ wrap.innerHTML=images.map(file=>`<label class="filmstrip-choice"><input type="checkbox" value="${esc(file)}" ${chosen.has(file)?'checked':''}><img src="assets/images/${encodeURIComponent(file)}" alt=""><span>${esc(file)}</span></label>`).join('');
+ $('approach-save-state').textContent='CURRENT CONTENT';
+}
+['approach-section-label','approach-section-kicker','approach-eyebrow','approach-title-line1','approach-title-line2','approach-description',...Array.from({length:3},(_,i)=>['label','title','description','image'].map(k=>`approach-card${i+1}-${k}`)).flat()].forEach(id=>$(id)?.addEventListener('input',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
+['approach-card1-image','approach-card2-image','approach-card3-image'].forEach(id=>$(id)?.addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
+$('filmstrip-image-choices').addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES');
+$('save-approach').addEventListener('click',async()=>{
+ const button=$('save-approach');button.disabled=true;button.textContent='SAVING…';
+ try{
+  const a={...approachDefaults(),...(siteSettings.approach||{})};a.sectionLabel=$('approach-section-label').value.trim();a.kicker=$('approach-section-kicker').value.trim();a.eyebrow=$('approach-eyebrow').value.trim();a.titleLine1=$('approach-title-line1').value.trim();a.titleLine2=$('approach-title-line2').value.trim();a.description=$('approach-description').value.trim();
+  a.cards=Array.from({length:3},(_,i)=>({label:$(`approach-card${i+1}-label`).value.trim(),title:$(`approach-card${i+1}-title`).value.trim(),description:$(`approach-card${i+1}-description`).value.trim(),image:$(`approach-card${i+1}-image`).value}));
+  a.filmstrip=[...$('filmstrip-image-choices').querySelectorAll('input:checked')].map(el=>el.value);
+  if(!a.titleLine1||!a.titleLine2||!a.description||a.cards.some(c=>!c.label||!c.title||!c.description||!c.image))throw new Error('Vui lòng điền đủ nội dung và chọn ảnh cho cả 3 thẻ.');
+  if(a.filmstrip.length<2)throw new Error('Hãy chọn ít nhất 2 ảnh cho slideshow ngang.');
+  siteSettings.approach=a;await saveSiteSettings();renderApproachSettings();toast('Đã cập nhật Approach và slideshow ngang. GitHub Pages sẽ publish sau khi build xong.');
+ }catch(e){console.error(e);toast(`Không cập nhật được Approach: ${e.message}`);$('approach-save-state').textContent='SAVE FAILED';}
+ finally{button.disabled=false;button.textContent='SAVE APPROACH & SLIDESHOW ↗';}
 });
 
 function contactDefaults(){

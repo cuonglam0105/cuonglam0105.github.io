@@ -11,3 +11,10 @@ The cover is shown once and excluded from the lower gallery to avoid duplication
 
 ## Deploy
 Upload the contents of this folder to the root of the existing `cuonglam0105.github.io` repository, replacing the previous files, then commit the changes. Existing project data and Studio Manager files are retained.
+
+
+## V13 — Contact links refresh
+The homepage contact area now presents TikTok, Facebook, and Website as three clean editorial cards. Public-facing labels use short platform names and brand descriptions instead of printing long raw URLs. The original destinations remain editable from Studio Manager > Contact & Social Links.
+
+## V15 — Approach cards & filmstrip manager
+Studio Manager now includes an **Approach & Slideshow** panel. It lets you edit the section labels, eyebrow, two-line headline and description; customize the label, title, description and image for each of the three approach cards; and select multiple existing project photos for the continuously scrolling horizontal filmstrip. Save writes these settings to `site-settings.js`, preserving the current GitHub-based workflow.
