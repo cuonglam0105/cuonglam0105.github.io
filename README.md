@@ -41,3 +41,20 @@ The detail page automatically updates its frame count and gallery. The homepage 
 - `images` controls the complete project collection.
 - The lightbox supports previous/next buttons, keyboard arrows and Escape.
 - The current project groupings follow the supplied 11 photographs; where only one matching photo exists, the collection currently contains one frame and can be expanded later.
+
+
+## Visual project manager (no code editing)
+
+Open `https://cuonglam0105.github.io/admin.html` to manage the portfolio.
+
+1. Create a GitHub Fine-grained Personal Access Token for only `cuonglam0105.github.io`.
+2. Grant **Contents: Read and write** (Metadata read-only is automatic/required).
+3. Connect in Studio Manager.
+4. Select a project to edit its title, URL slug, subtitle, category and story.
+5. Choose multiple photos to upload them into `assets/images/` and attach them to the selected project.
+6. Select a photo's **Homepage cover** radio button to change the single cover shown on the homepage.
+7. Click **Save Project Changes**. The manager commits the image files and project catalog to GitHub.
+
+Security: the token is kept only in the browser's `sessionStorage` for the current tab session. It is not embedded in site files or committed to GitHub. Disconnect or close the browser session to clear it. Use a fine-grained token scoped only to this repository, and revoke it from GitHub if it is no longer needed.
+
+Limits: uploads are limited to 15 MB per image. Supported formats: JPG, PNG, WebP and AVIF. Images are associated with a project through its `images` list; removing a photo from a collection does not delete the underlying file. Renaming a project creates its new detail-page route and leaves a redirect at the previous route. Deleting a project removes it from the catalog but does not delete its photos or old page files.

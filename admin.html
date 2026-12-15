@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#10100f">
+<title>RAGUNA — Studio Manager</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / PRIVATE WORKSPACE</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
+<main class="wrap">
+  <section class="intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Your work.<br><em>Your story.</em></h1><p class="lede">Quản lý project, cập nhật nội dung và đưa ảnh mới lên đúng bộ sưu tập — không cần tự sửa code.</p></section>
+
+  <section class="panel auth-panel" id="auth-panel">
+    <div><p class="eyebrow">01 / CONNECT GITHUB</p><h2>Kết nối repository</h2><p class="muted">Tạo Fine-grained Personal Access Token trên GitHub, chỉ cấp quyền Contents: Read and write cho repository portfolio.</p></div>
+    <div class="auth-fields">
+      <label>GitHub username<input id="owner" value="cuonglam0105" autocomplete="username"></label>
+      <label>Repository<input id="repo" value="cuonglam0105.github.io"></label>
+      <label>Personal Access Token<input id="token" type="password" placeholder="github_pat_..." autocomplete="off"></label>
+      <button id="connect" class="btn primary">CONNECT REPOSITORY ↗</button>
+      <p class="hint">Token chỉ được giữ trong phiên trình duyệt hiện tại (session), không ghi vào website hay repository.</p>
+    </div>
+  </section>
+
+  <section id="manager" hidden>
+    <div class="status-row"><span id="connection-status">CONNECTED</span><button id="disconnect" class="text-btn">DISCONNECT</button></div>
+    <div class="manager-grid">
+      <aside class="panel project-list-panel"><div class="panel-head"><div><p class="eyebrow">02 / PROJECTS</p><h2>Collections</h2></div><button id="new-project" class="btn small">+ NEW</button></div><div id="project-list" class="project-list"></div></aside>
+      <section class="panel editor-panel">
+        <div class="panel-head"><div><p class="eyebrow">03 / EDIT COLLECTION</p><h2 id="editor-heading">Choose a project</h2></div><span id="save-state" class="save-state">NOT SAVED</span></div>
+        <form id="project-form" hidden>
+          <div class="form-grid">
+            <label>Project title<input id="title" required maxlength="90" placeholder="Blossom in Light"></label>
+            <label>URL slug<input id="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="blossom-in-light"></label>
+            <label>Subtitle<input id="subtitle" maxlength="120" placeholder="A DREAM IN PINK"></label>
+            <label>Category<input id="category" maxlength="80" placeholder="COSPLAY PHOTOGRAPHY"></label>
+          </div>
+          <label>Project introduction / Story<textarea id="story" rows="4" maxlength="1000" placeholder="Write a few lines about this collection..."></textarea></label>
+          <div class="upload-box"><div><p class="eyebrow">04 / ADD PHOTOGRAPHS</p><h3>Upload to this project</h3><p class="muted">Chọn nhiều ảnh cùng lúc. Ảnh sẽ được lưu vào assets/images và tự động gắn vào project đang chọn.</p></div><label class="file-picker">CHOOSE PHOTOS<input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><div id="upload-queue" class="upload-queue"></div></div>
+          <div class="collection-head"><div><p class="eyebrow">05 / COLLECTION</p><h3>Project photographs <span id="photo-count"></span></h3></div><p class="hint">Chọn COVER để đổi ảnh đại diện trên homepage.</p></div>
+          <div id="photo-grid" class="photo-grid"></div>
+          <div class="actions"><button type="button" id="delete-project" class="btn danger">DELETE PROJECT</button><button type="submit" id="save-project" class="btn primary">SAVE PROJECT CHANGES ↗</button></div>
+        </form>
+        <div id="empty-state" class="empty-state"><span>✳</span><p>Chọn một project ở cột bên trái để chỉnh sửa, hoặc tạo project mới.</p></div>
+      </section>
+    </div>
+    <div class="footnote">Changes are committed to the <b>main</b> branch of your GitHub repository. GitHub Pages will publish the update automatically.</div>
+  </section>
+</main>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="admin.js"></script>
+</body></html>
