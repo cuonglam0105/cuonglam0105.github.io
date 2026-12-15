@@ -86,27 +86,97 @@
   </nav>`;
 
  const dialog = document.getElementById('photo-lightbox');
- const lightImg = dialog?.querySelector('img');
+ if (dialog) {
+  dialog.classList.add('raguna-lightbox');
+  dialog.setAttribute('aria-label', `${project.title} photo gallery`);
+  dialog.innerHTML = `
+   <div class="lightbox-topbar">
+    <span class="lightbox-brand">RAGUNA<span>®</span> <i>/ ${escapeHTML(project.title)}</i></span>
+    <div class="lightbox-tools">
+     <button class="lightbox-zoom-out" type="button" aria-label="Zoom out">−</button>
+     <span class="lightbox-zoom-level">100%</span>
+     <button class="lightbox-zoom-in" type="button" aria-label="Zoom in">+</button>
+     <button class="lightbox-fullscreen" type="button" aria-label="Enter fullscreen">⛶</button>
+     <button class="lightbox-close" type="button" aria-label="Close gallery">×</button>
+    </div>
+   </div>
+   <button class="lightbox-prev" type="button" aria-label="Previous photograph">←</button>
+   <div class="lightbox-stage" aria-live="polite">
+    <span class="lightbox-loader">LOADING ORIGINAL IMAGE…</span>
+    <img alt="Expanded project photograph" draggable="false">
+   </div>
+   <button class="lightbox-next" type="button" aria-label="Next photograph">→</button>
+   <div class="lightbox-bottombar"><span class="lightbox-caption">${escapeHTML(project.title)}</span><span class="lightbox-counter"></span><span class="lightbox-hint">← → NAVIGATE &nbsp; · &nbsp; SCROLL TO ZOOM &nbsp; · &nbsp; ESC CLOSE</span></div>`;
+ }
+ const lightImg = dialog?.querySelector('.lightbox-stage img');
  const counter = dialog?.querySelector('.lightbox-counter');
- let current = 0, zoomed = false;
- const resetZoom=()=>{zoomed=false;if(lightImg){lightImg.style.transform='scale(1)';lightImg.style.cursor='zoom-in';}};
+ const loader = dialog?.querySelector('.lightbox-loader');
+ const zoomLevel = dialog?.querySelector('.lightbox-zoom-level');
+ let current = 0, zoom = 1, panX = 0, panY = 0, pointerStart = null, swipeStart = null, suppressNextClick = false;
+ const applyTransform = () => {
+  if (!lightImg) return;
+  lightImg.style.transform = `translate3d(${panX}px,${panY}px,0) scale(${zoom})`;
+  lightImg.style.cursor = zoom > 1 ? 'grab' : 'zoom-in';
+  if (zoomLevel) zoomLevel.textContent = `${Math.round(zoom * 100)}%`;
+ };
+ const resetZoom = () => { zoom = 1; panX = 0; panY = 0; applyTransform(); };
+ const setZoom = value => { zoom = Math.max(1, Math.min(4, value)); if (zoom === 1) { panX = 0; panY = 0; } applyTransform(); };
  const show = n => {
   if (!allPhotos.length || !dialog || !lightImg || !counter) return;
   current = (n + allPhotos.length) % allPhotos.length;
-  lightImg.classList.remove('is-changing');
   resetZoom();
+  lightImg.classList.remove('is-ready');
+  if (loader) loader.hidden = false;
   lightImg.src = `../../assets/images/${encodeURIComponent(allPhotos[current])}`;
-  lightImg.onload = () => lightImg.classList.add('is-ready');
-  // Preload adjacent originals so navigation feels immediate.
+  lightImg.onload = () => { lightImg.classList.add('is-ready'); if (loader) loader.hidden = true; };
+  lightImg.onerror = () => { if (loader) loader.textContent = 'IMAGE COULD NOT BE LOADED'; };
   [current - 1, current + 1].forEach(index => { const img = new Image(); img.src = `../../assets/images/${encodeURIComponent(allPhotos[(index + allPhotos.length) % allPhotos.length])}`; });
-  lightImg.alt = `${project.title} — photograph ${current + 1}`;
+  lightImg.alt = `${project.title} — photograph ${current + 1} of ${allPhotos.length}`;
+  const fileName = allPhotos[current].split('/').pop();
+  const caption = dialog.querySelector('.lightbox-caption');
+  if (caption) caption.textContent = `${project.title}  /  ${fileName}`;
   counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
   if (!dialog.open) dialog.showModal();
  };
- lightImg?.addEventListener('click',()=>{zoomed=!zoomed;lightImg.style.transform=zoomed?'scale(2)':'scale(1)';lightImg.style.cursor=zoomed?'zoom-out':'zoom-in';});
- lightImg?.addEventListener('wheel',event=>{event.preventDefault();zoomed=event.deltaY<0;lightImg.style.transform=zoomed?'scale(2)':'scale(1)';lightImg.style.cursor=zoomed?'zoom-out':'zoom-in';},{passive:false});
- dialog?.addEventListener('close',resetZoom);
+ dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());
+ dialog?.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current - 1));
+ dialog?.querySelector('.lightbox-next')?.addEventListener('click', () => show(current + 1));
+ dialog?.querySelector('.lightbox-zoom-in')?.addEventListener('click', () => setZoom(zoom + .25));
+ dialog?.querySelector('.lightbox-zoom-out')?.addEventListener('click', () => setZoom(zoom - .25));
+ dialog?.querySelector('.lightbox-fullscreen')?.addEventListener('click', async () => {
+  try { if (!document.fullscreenElement) await dialog.requestFullscreen(); else await document.exitFullscreen(); } catch (_) { /* Fullscreen may be unavailable in some browsers. */ }
+ });
+ dialog?.addEventListener('fullscreenchange', () => {
+  const button = dialog.querySelector('.lightbox-fullscreen');
+  if (button) { const active = !!document.fullscreenElement; button.textContent = active ? '⤢' : '⛶'; button.setAttribute('aria-label', active ? 'Exit fullscreen' : 'Enter fullscreen'); }
+ });
+ lightImg?.addEventListener('click', () => { if (suppressNextClick) { suppressNextClick = false; return; } setZoom(zoom > 1 ? 1 : 2); });
+ lightImg?.addEventListener('dblclick', event => { event.preventDefault(); setZoom(zoom > 1 ? 1 : 2.5); });
+ dialog?.querySelector('.lightbox-stage')?.addEventListener('wheel', event => { event.preventDefault(); setZoom(zoom + (event.deltaY < 0 ? .2 : -.2)); }, { passive:false });
+ lightImg?.addEventListener('pointerdown', event => {
+  if (zoom <= 1) { swipeStart = {x:event.clientX,y:event.clientY}; return; }
+  pointerStart = {x:event.clientX,y:event.clientY,panX,panY}; lightImg.setPointerCapture?.(event.pointerId); lightImg.style.cursor = 'grabbing';
+ });
+ lightImg?.addEventListener('pointermove', event => {
+  if (pointerStart) { panX = pointerStart.panX + event.clientX - pointerStart.x; panY = pointerStart.panY + event.clientY - pointerStart.y; applyTransform(); }
+ });
+ const endPointer = event => {
+  if (pointerStart) { pointerStart = null; applyTransform(); return; }
+  if (swipeStart && zoom === 1) { const dx = event.clientX - swipeStart.x, dy = event.clientY - swipeStart.y; if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.25) { suppressNextClick = true; show(current + (dx < 0 ? 1 : -1)); } }
+  swipeStart = null;
+ };
+ lightImg?.addEventListener('pointerup', endPointer);
+ lightImg?.addEventListener('pointercancel', endPointer);
+ dialog?.addEventListener('close', () => { resetZoom(); if (document.fullscreenElement) document.exitFullscreen().catch(()=>{}); });
  root.querySelectorAll('.frame-open').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.imageIndex))));
+ document.addEventListener('keydown', event => {
+  if (!dialog?.open) return;
+  if (event.key === 'ArrowLeft') { event.preventDefault(); show(current - 1); }
+  if (event.key === 'ArrowRight') { event.preventDefault(); show(current + 1); }
+  if (event.key === '+' || event.key === '=') setZoom(zoom + .25);
+  if (event.key === '-') setZoom(zoom - .25);
+  if (event.key === '0') resetZoom();
+ });
  const compare=root.querySelector('[data-compare]');const compareRange=compare?.querySelector('.compare-range');
  compareRange?.addEventListener('input',()=>{const value=Number(compareRange.value);compare.querySelector('.compare-overlay').style.clipPath=`inset(0 0 0 ${value}%)`;compare.querySelector('.compare-divider').style.left=`${value}%`;});
  dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());

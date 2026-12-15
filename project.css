@@ -122,3 +122,26 @@
 .more-works-all span{font-size:17px;transition:transform .2s;}
 .more-works-all:hover span{transform:translate(3px,-3px);}
 @media(max-width:760px){.more-works{padding:52px 0 60px}.more-works-kicker{font-size:7px}.more-works-heading{display:block;margin:28px 0 24px}.more-works-heading h2{font-size:clamp(48px,14vw,76px)}.more-works-heading p{margin-top:16px;font-size:12px}.more-works-grid{grid-template-columns:1fr;gap:26px}.more-work-image{aspect-ratio:1.35}.more-work-caption h3{font-size:20px}.more-work-open{font-size:7px}}
+
+/* V23 — immersive original-quality photo lightbox */
+.project-detail-page .photo-lightbox.raguna-lightbox{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(5,5,5,.985);color:#f1eee6;display:none;grid-template-columns:76px minmax(0,1fr) 76px;grid-template-rows:64px minmax(0,1fr) 54px;align-items:center;justify-items:center;overflow:hidden;}
+.project-detail-page .photo-lightbox.raguna-lightbox[open]{display:grid;}
+.project-detail-page .photo-lightbox.raguna-lightbox::backdrop{background:#050505;}
+.lightbox-topbar{grid-column:1/-1;grid-row:1;width:100%;height:64px;padding:0 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;}
+.lightbox-brand{font:700 11px Manrope,sans-serif;letter-spacing:.12em;color:#f1eee6;}.lightbox-brand>span{font-size:8px;vertical-align:top;color:#c8b995}.lightbox-brand i{font:9px 'DM Mono',monospace;font-style:normal;font-weight:400;letter-spacing:.1em;color:#8e8a81;margin-left:12px;}
+.lightbox-tools{display:flex;align-items:center;gap:8px;}.lightbox-tools button,.lightbox-prev,.lightbox-next{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid #ffffff30;border-radius:50%;background:#ffffff08;color:#f4f1e9;font:20px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,border-color .2s,color .2s;}.lightbox-tools button:hover,.lightbox-prev:hover,.lightbox-next:hover{background:#d4c6a5;color:#111;border-color:#d4c6a5;}
+.lightbox-zoom-level{min-width:46px;text-align:center;color:#a8a398;font:9px 'DM Mono',monospace;letter-spacing:.06em;}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-stage{grid-column:2;grid-row:2;position:relative;width:100%;height:100%;min-width:0;min-height:0;display:grid;place-items:center;overflow:hidden;touch-action:pan-y;background:radial-gradient(ellipse at center,#151513 0%,#080808 70%);}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;opacity:0;transition:opacity .2s ease;transform-origin:center center;will-change:transform;user-select:none;-webkit-user-drag:none;}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-stage img.is-ready{opacity:1;}
+.lightbox-loader{position:absolute;color:#a49e91;font:9px 'DM Mono',monospace;letter-spacing:.16em;}.lightbox-loader[hidden]{display:none;}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-prev,.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-next{position:relative;z-index:2;grid-row:2;}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-prev{grid-column:1;}.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-next{grid-column:3;}
+.lightbox-bottombar{grid-column:1/-1;grid-row:3;width:100%;height:54px;padding:0 28px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid #ffffff18;color:#8e8a81;font:9px 'DM Mono',monospace;letter-spacing:.1em;}
+.lightbox-caption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.lightbox-counter{color:#e4ddce;}.lightbox-hint{text-align:right;font-size:8px;}
+@media(max-width:700px){.project-detail-page .photo-lightbox.raguna-lightbox{grid-template-columns:42px minmax(0,1fr) 42px;grid-template-rows:58px minmax(0,1fr) 48px;}.lightbox-topbar{height:58px;padding:0 12px}.lightbox-brand{font-size:9px}.lightbox-brand i{display:none}.lightbox-tools{gap:5px}.lightbox-tools button{width:32px;height:32px;font-size:17px}.lightbox-zoom-level{min-width:34px;font-size:8px}.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-prev,.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-next{width:32px;height:32px;font-size:17px}.lightbox-bottombar{height:48px;padding:0 12px;grid-template-columns:minmax(0,1fr) auto;gap:12px}.lightbox-hint{display:none}.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-stage img{max-width:100%;max-height:100%;}}
+@media(prefers-reduced-motion:reduce){.project-detail-page .photo-lightbox.raguna-lightbox *{transition:none!important;}}
+
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-tools button{position:static;inset:auto;width:36px;height:36px;border-radius:50%;}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-close{top:auto;right:auto;}
+.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-prev,.project-detail-page .photo-lightbox.raguna-lightbox .lightbox-next{left:auto;right:auto;top:auto;}
