@@ -214,16 +214,4 @@
  });
  const compare=root.querySelector('[data-compare]');const compareRange=compare?.querySelector('.compare-range');
  compareRange?.addEventListener('input',()=>{const value=Number(compareRange.value);compare.querySelector('.compare-overlay').style.clipPath=`inset(0 0 0 ${value}%)`;compare.querySelector('.compare-divider').style.left=`${value}%`;});
- dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());
- dialog?.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current - 1));
- dialog?.querySelector('.lightbox-next')?.addEventListener('click', () => show(current + 1));
- dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
- let touchStartX = 0, touchStartY = 0;
- lightImg?.addEventListener('touchstart', event => { const t=event.changedTouches[0]; touchStartX=t.clientX; touchStartY=t.clientY; }, {passive:true});
- lightImg?.addEventListener('touchend', event => { const t=event.changedTouches[0]; const dx=t.clientX-touchStartX, dy=t.clientY-touchStartY; if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25) show(current+(dx<0?1:-1)); }, {passive:true});
- document.addEventListener('keydown', event => {
-  if (!dialog?.open) return;
-  if (event.key === 'ArrowLeft') show(current - 1);
-  if (event.key === 'ArrowRight') show(current + 1);
- });
 })();
