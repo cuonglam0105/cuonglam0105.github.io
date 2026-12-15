@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], siteSettings={heroImage:'photo-03.webp'}, pendingHeroFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
@@ -40,7 +40,13 @@ async function loadSiteSettings(){
     const match=f.text.match(/window\.RAGUNA_SITE_SETTINGS\s*=\s*([\s\S]*?)\s*;?\s*$/);
     if(match) siteSettings={...siteSettings,...(new Function(`return (${match[1]})`))()};
   }catch(e){ if(!String(e.message).includes('Not Found')) throw e; }
+  siteSettings.about={...(siteSettings.about||{})};
+  siteSettings.tools={...(siteSettings.tools||{})};
+  siteSettings.contact={...(siteSettings.contact||{})};
   renderHeroSettings();
+  renderAboutSettings();
+  renderToolsSettings();
+  renderContactSettings();
 }
 async function saveSiteSettings(){
   let sha;
@@ -92,6 +98,100 @@ $('save-hero').addEventListener('click',async()=>{
   }catch(e){console.error(e);toast(`Không cập nhật được ảnh bìa: ${e.message}`);$('hero-save-state').textContent='SAVE FAILED';}
   finally{button.disabled=false;button.textContent='SAVE HOMEPAGE COVER ↗';}
 });
+function aboutDefaults(){
+ return {image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
+}
+function aboutImagePreview(file){
+ $('about-preview').style.backgroundImage=file?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("assets/images/${encodeURIComponent(file)}")`:'none';
+}
+function renderAboutSettings(){
+ const a={...aboutDefaults(),...(siteSettings.about||{})};
+ const images=allAvailableImages(); if(a.image&&!images.includes(a.image))images.unshift(a.image);
+ $('about-image-select').innerHTML=images.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('')||'<option value="">No project images yet</option>';
+ $('about-image-select').value=a.image||''; aboutImagePreview(a.image);
+ const map={'about-section-label':'sectionLabel','about-eyebrow':'eyebrow','about-title-line1':'titleLine1','about-title-line2':'titleLine2','about-lead':'lead','about-body':'body','about-caption':'caption','about-signature':'signature','about-signature-sub':'signatureSub'};
+ Object.entries(map).forEach(([id,key])=>$(id).value=a[key]||'');
+ $('about-save-state').textContent='CURRENT CONTENT';
+}
+$('about-image-select').addEventListener('change',()=>{pendingAboutFile=null;$('about-image-upload').value='';aboutImagePreview($('about-image-select').value);$('about-save-state').textContent='UNSAVED CHANGES';});
+$('about-image-upload').addEventListener('change',e=>{
+ pendingAboutFile=e.target.files?.[0]||null;if(!pendingAboutFile)return;
+ if(!/^image\/(jpeg|png|webp|avif)$/.test(pendingAboutFile.type)){toast('Định dạng ảnh không hỗ trợ.');pendingAboutFile=null;return;}
+ if(pendingAboutFile.size>15*1024*1024){toast('Ảnh lớn hơn 15 MB. Hãy resize ảnh trước khi upload.');pendingAboutFile=null;return;}
+ const url=URL.createObjectURL(pendingAboutFile);$('about-preview').style.backgroundImage=`url("${url}")`;
+ $('about-upload-status').textContent=`Selected: ${pendingAboutFile.name}`;$('about-save-state').textContent='UNSAVED CHANGES';
+});
+['about-section-label','about-eyebrow','about-title-line1','about-title-line2','about-lead','about-body','about-caption','about-signature','about-signature-sub'].forEach(id=>$(id).addEventListener('input',()=>$('about-save-state').textContent='UNSAVED CHANGES'));
+$('save-about').addEventListener('click',async()=>{
+ const button=$('save-about');button.disabled=true;button.textContent='SAVING…';
+ try{
+  const a={...aboutDefaults(),...(siteSettings.about||{})};
+  const map={'about-section-label':'sectionLabel','about-eyebrow':'eyebrow','about-title-line1':'titleLine1','about-title-line2':'titleLine2','about-lead':'lead','about-body':'body','about-caption':'caption','about-signature':'signature','about-signature-sub':'signatureSub'};
+  Object.entries(map).forEach(([id,key])=>a[key]=$(id).value.trim());
+  let filename=$('about-image-select').value;
+  if(pendingAboutFile){$('about-upload-status').textContent='Uploading about portrait…';filename=await uploadPhoto(pendingAboutFile,Math.floor(Math.random()*100000));}
+  if(!filename)throw new Error('Hãy chọn hoặc upload ảnh cho phần giới thiệu.');
+  a.image=filename;siteSettings.about=a;await saveSiteSettings();
+  pendingAboutFile=null;$('about-image-upload').value='';$('about-upload-status').textContent='';renderAboutSettings();
+  toast('Đã cập nhật phần giới thiệu photographer. GitHub Pages sẽ publish sau khi build xong.');
+ }catch(e){console.error(e);toast(`Không cập nhật được phần giới thiệu: ${e.message}`);$('about-save-state').textContent='SAVE FAILED';}
+ finally{button.disabled=false;button.textContent='SAVE ABOUT SECTION ↗';}
+});
+
+function toolsDefaults(){
+ return {sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]};
+}
+function renderToolsSettings(){
+ const t={...toolsDefaults(),...(siteSettings.tools||{})};
+ const rows=Array.isArray(t.rows)?t.rows:toolsDefaults().rows;
+ const fields={'tools-section-label':t.sectionLabel,'tools-kicker':t.kicker,'tools-title-line1':t.titleLine1,'tools-title-line2':t.titleLine2};
+ Object.entries(fields).forEach(([id,value])=>$(id).value=value||'');
+ rows.forEach((row,i)=>{$(`tools-row${i+1}-label`).value=row.label||'';$(`tools-row${i+1}-value`).value=row.value||'';});
+ $('tools-save-state').textContent='CURRENT CONTENT';
+}
+['tools-section-label','tools-kicker','tools-title-line1','tools-title-line2',...Array.from({length:4},(_,i)=>[`tools-row${i+1}-label`,`tools-row${i+1}-value`]).flat()].forEach(id=>$(id).addEventListener('input',()=>$('tools-save-state').textContent='UNSAVED CHANGES'));
+$('save-tools').addEventListener('click',async()=>{
+ const button=$('save-tools');button.disabled=true;button.textContent='SAVING…';
+ try{
+  const t={...toolsDefaults(),...(siteSettings.tools||{})};
+  t.sectionLabel=$('tools-section-label').value.trim();t.kicker=$('tools-kicker').value.trim();
+  t.titleLine1=$('tools-title-line1').value.trim();t.titleLine2=$('tools-title-line2').value.trim();
+  t.rows=Array.from({length:4},(_,i)=>({label:$(`tools-row${i+1}-label`).value.trim(),value:$(`tools-row${i+1}-value`).value.trim()}));
+  siteSettings.tools=t;await saveSiteSettings();renderToolsSettings();
+  toast('Đã cập nhật Tools & Process. GitHub Pages sẽ publish sau khi build xong.');
+ }catch(e){console.error(e);toast(`Không cập nhật được Tools & Process: ${e.message}`);$('tools-save-state').textContent='SAVE FAILED';}
+ finally{button.disabled=false;button.textContent='SAVE TOOLS & PROCESS ↗';}
+});
+
+function contactDefaults(){
+ return {heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'};
+}
+function renderContactSettings(){
+ const c={...contactDefaults(),...(siteSettings.contact||{})};
+ $('contact-heading').value=c.heading||'';
+ $('contact-tiktok').value=c.tiktok||'';
+ $('contact-facebook').value=c.facebook||'';
+ $('contact-website').value=c.website||'';
+ $('contact-save-state').textContent='CURRENT LINKS';
+}
+['contact-heading','contact-tiktok','contact-facebook','contact-website'].forEach(id=>$(id).addEventListener('input',()=>$('contact-save-state').textContent='UNSAVED CHANGES'));
+$('save-contact').addEventListener('click',async()=>{
+ const button=$('save-contact');button.disabled=true;button.textContent='SAVING…';
+ try{
+  const c={...contactDefaults(),...(siteSettings.contact||{})};
+  c.heading=$('contact-heading').value.trim();
+  c.tiktok=$('contact-tiktok').value.trim();
+  c.facebook=$('contact-facebook').value.trim();
+  c.website=$('contact-website').value.trim();
+  for(const key of ['tiktok','facebook','website']){
+   if(c[key] && !/^https:\/\//i.test(c[key])) throw new Error(`${key} phải bắt đầu bằng https://`);
+  }
+  siteSettings.contact=c;await saveSiteSettings();renderContactSettings();
+  toast('Đã cập nhật các liên kết liên hệ. GitHub Pages sẽ publish sau khi build xong.');
+ }catch(e){console.error(e);toast(`Không cập nhật được liên hệ: ${e.message}`);$('contact-save-state').textContent='SAVE FAILED';}
+ finally{button.disabled=false;button.textContent='SAVE CONTACT LINKS ↗';}
+});
+
 function slugify(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderList(){

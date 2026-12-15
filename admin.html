@@ -40,10 +40,75 @@
         </div>
       </div>
     </section>
+    <section class="panel about-settings-panel">
+      <div class="panel-head"><div><p class="eyebrow">03 / ABOUT THE PHOTOGRAPHER</p><h2>Who am I section</h2><p class="muted">Thay ảnh chân dung, tiêu đề và toàn bộ nội dung ở khu vực “Seeing the unseen.” trên homepage.</p></div><span class="save-state" id="about-save-state">CURRENT CONTENT</span></div>
+      <div class="about-settings-grid">
+        <div class="about-preview" id="about-preview"><span>ABOUT IMAGE PREVIEW</span></div>
+        <div class="about-image-controls">
+          <label>Chọn ảnh từ project<select id="about-image-select"><option value="">Loading images…</option></select></label>
+          <label class="file-picker">UPLOAD ẢNH MỚI<input id="about-image-upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+          <p class="hint">Ảnh này chỉ dùng cho phần giới thiệu photographer, độc lập với ảnh bìa homepage và ảnh cover của project.</p>
+          <div id="about-upload-status" class="upload-queue"></div>
+        </div>
+      </div>
+      <div class="about-fields">
+        <label>Section label<input id="about-section-label" maxlength="80"></label>
+        <label>Eyebrow / small heading<input id="about-eyebrow" maxlength="100"></label>
+        <div class="form-grid">
+          <label>Tiêu đề dòng 1<input id="about-title-line1" maxlength="70"></label>
+          <label>Tiêu đề dòng 2<input id="about-title-line2" maxlength="70"></label>
+        </div>
+        <label>Đoạn giới thiệu nổi bật<textarea id="about-lead" rows="3" maxlength="400"></textarea></label>
+        <label>Nội dung mô tả<textarea id="about-body" rows="4" maxlength="800"></textarea></label>
+        <div class="form-grid">
+          <label>Caption trên ảnh<input id="about-caption" maxlength="100"></label>
+          <label>Chữ ký / tên thương hiệu<input id="about-signature" maxlength="40"></label>
+        </div>
+        <label>Chữ nhỏ dưới chữ ký<input id="about-signature-sub" maxlength="50"></label>
+        <div class="actions"><button type="button" id="save-about" class="btn primary">SAVE ABOUT SECTION ↗</button></div>
+      </div>
+    </section>
+
+    <section class="panel tools-settings-panel">
+      <div class="panel-head"><div><p class="eyebrow">04 / TOOLS & PROCESS</p><h2>Creative kit section</h2><p class="muted">Chỉnh tiêu đề lớn và toàn bộ 4 dòng thiết bị / quy trình hiển thị trên homepage.</p></div><span class="save-state" id="tools-save-state">CURRENT CONTENT</span></div>
+      <div class="tools-fields">
+        <div class="form-grid">
+          <label>Section label<input id="tools-section-label" maxlength="80"></label>
+          <label>Right-side label<input id="tools-kicker" maxlength="80"></label>
+          <label>Tiêu đề dòng 1<input id="tools-title-line1" maxlength="60"></label>
+          <label>Tiêu đề dòng 2<input id="tools-title-line2" maxlength="60"></label>
+        </div>
+        <div class="tools-row-editor">
+          <div class="tools-row-title"><span>01</span><b>CAMERA / EQUIPMENT</b></div>
+          <div class="form-grid"><label>Label<input id="tools-row1-label" maxlength="50"></label><label>Content<input id="tools-row1-value" maxlength="120"></label></div>
+          <div class="tools-row-title"><span>02</span><b>LENSES</b></div>
+          <div class="form-grid"><label>Label<input id="tools-row2-label" maxlength="50"></label><label>Content<input id="tools-row2-value" maxlength="120"></label></div>
+          <div class="tools-row-title"><span>03</span><b>COLOR / SOFTWARE</b></div>
+          <div class="form-grid"><label>Label<input id="tools-row3-label" maxlength="50"></label><label>Content<input id="tools-row3-value" maxlength="120"></label></div>
+          <div class="tools-row-title"><span>04</span><b>APPROACH</b></div>
+          <div class="form-grid"><label>Label<input id="tools-row4-label" maxlength="50"></label><label>Content<input id="tools-row4-value" maxlength="120"></label></div>
+        </div>
+        <div class="actions"><button type="button" id="save-tools" class="btn primary">SAVE TOOLS & PROCESS ↗</button></div>
+      </div>
+    </section>
+
+    <section class="panel contact-settings-panel">
+      <div class="panel-head"><div><p class="eyebrow">05 / LET'S CONNECT</p><h2>Contact & social links</h2><p class="muted">Quản lý các đường dẫn TikTok, Facebook và website hiển thị ở cuối homepage.</p></div><span class="save-state" id="contact-save-state">CURRENT LINKS</span></div>
+      <div class="contact-fields">
+        <label>Tiêu đề nhóm liên kết<input id="contact-heading" maxlength="80" placeholder="MORE WAYS TO CONNECT"></label>
+        <div class="form-grid">
+          <label>TikTok URL<input id="contact-tiktok" type="url" inputmode="url" placeholder="https://www.tiktok.com/@..."></label>
+          <label>Facebook URL<input id="contact-facebook" type="url" inputmode="url" placeholder="https://www.facebook.com/..."></label>
+        </div>
+        <label>Website URL<input id="contact-website" type="url" inputmode="url" placeholder="https://example.com/"></label>
+        <div class="actions"><button type="button" id="save-contact" class="btn primary">SAVE CONTACT LINKS ↗</button></div>
+      </div>
+    </section>
+
     <div class="manager-grid">
-      <aside class="panel project-list-panel"><div class="panel-head"><div><p class="eyebrow">02 / PROJECTS</p><h2>Collections</h2></div><button id="new-project" class="btn small">+ NEW</button></div><div id="project-list" class="project-list"></div></aside>
+      <aside class="panel project-list-panel"><div class="panel-head"><div><p class="eyebrow">06 / PROJECTS</p><h2>Collections</h2></div><button id="new-project" class="btn small">+ NEW</button></div><div id="project-list" class="project-list"></div></aside>
       <section class="panel editor-panel">
-        <div class="panel-head"><div><p class="eyebrow">03 / EDIT COLLECTION</p><h2 id="editor-heading">Choose a project</h2></div><span id="save-state" class="save-state">NOT SAVED</span></div>
+        <div class="panel-head"><div><p class="eyebrow">07 / EDIT COLLECTION</p><h2 id="editor-heading">Choose a project</h2></div><span id="save-state" class="save-state">NOT SAVED</span></div>
         <form id="project-form" hidden>
           <div class="form-grid">
             <label>Project title<input id="title" required maxlength="90" placeholder="Blossom in Light"></label>

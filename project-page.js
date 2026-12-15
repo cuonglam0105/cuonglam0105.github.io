@@ -4,15 +4,85 @@
  const project = projects.find(item => item.slug === slug);
  const root = document.getElementById('project-root');
  if (!root) return;
- if (!project) { root.innerHTML = '<h1>Project not found.</h1><a href="../../#work">Back to all projects</a>'; return; }
+ if (!project) {
+  root.innerHTML = '<h1>Project not found.</h1><a href="../../#work">Back to all projects</a>';
+  return;
+ }
+
+ const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+ const allPhotos = [...new Set([project.cover, ...(project.images || [])].filter(Boolean))];
+ // The cover is presented once at the top. The remaining photographs form the editorial gallery.
+ const galleryPhotos = allPhotos.filter(file => file !== project.cover);
+
  document.title = `${project.title} — RAGUNA Photography`;
- document.querySelector('meta[name="description"]')?.setAttribute('content', `${project.title} — ${project.story}`);
- const imgs = project.images.map((file, i) => `<figure class="detail-frame ${i === 0 ? 'frame-featured' : (i % 3 === 2 ? 'frame-wide' : '')}"><button class="frame-open" type="button" data-image-index="${i}" aria-label="View photograph ${i+1}"><img src="../../assets/images/${file}" alt="${project.title} — photograph ${String(i+1).padStart(2,'0')}" loading="${i < 2 ? 'eager' : 'lazy'}"></button><figcaption><span>FRAME ${String(i+1).padStart(2,'0')}</span><span>RAGUNA PHOTOGRAPHY</span></figcaption></figure>`).join('');
- root.innerHTML = `<div class="detail-topline"><a href="../../#work">← BACK TO SELECTED WORK</a><span>2026 &nbsp; / &nbsp; ${project.category}</span></div><section class="detail-heading"><p class="mono eyebrow">PROJECT ${project.number} &nbsp; / &nbsp; RAGUNA PHOTOGRAPHY</p><h1>${project.title}<span>.</span></h1><p class="detail-subtitle">${project.subtitle}</p></section><div class="detail-hero"><img src="../../assets/images/${project.cover}" alt="${project.title} — cover photograph"></div><section class="detail-info"><div><span class="mono">THE STORY</span><p>${project.story}</p></div><div class="detail-meta"><div><span class="mono">YEAR</span><b>2026</b></div><div><span class="mono">CATEGORY</span><b>${project.category}</b></div><div><span class="mono">PHOTOGRAPHER</span><b>Raguna</b></div><div><span class="mono">PHOTOGRAPHS</span><b>${String(project.images.length).padStart(2,'0')} FRAMES</b></div></div></section><section class="detail-gallery"><div class="detail-gallery-head"><span class="mono">01 / THE COLLECTION</span><span class="mono">${String(project.images.length).padStart(2,'0')} PHOTOGRAPHS</span></div><div class="detail-gallery-grid">${imgs}</div></section><nav class="project-pagination"><a href="../../#work">↖ ALL PROJECTS</a><a href="../../#contact">HAVE A PROJECT IN MIND? <b>LET'S TALK ↗</b></a></nav>`;
- const dialog = document.getElementById('photo-lightbox'); const lightImg = dialog?.querySelector('img'); const counter = dialog?.querySelector('.lightbox-counter'); let current = 0;
- const show = n => { current = (n + project.images.length) % project.images.length; lightImg.src = `../../assets/images/${project.images[current]}`; lightImg.alt = `${project.title} — photograph ${current+1}`; counter.textContent = `${String(current+1).padStart(2,'0')} / ${String(project.images.length).padStart(2,'0')}`; if (!dialog.open) dialog.showModal(); };
- root.querySelectorAll('.frame-open').forEach(btn => btn.addEventListener('click', () => show(Number(btn.dataset.imageIndex))));
- dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close()); dialog?.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current-1)); dialog?.querySelector('.lightbox-next')?.addEventListener('click', () => show(current+1));
- dialog?.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
- document.addEventListener('keydown', e => { if (!dialog?.open) return; if (e.key === 'ArrowLeft') show(current-1); if (e.key === 'ArrowRight') show(current+1); });
+ document.querySelector('meta[name="description"]')?.setAttribute('content', `${project.title} — ${project.story || project.subtitle || 'Raguna Photography project.'}`);
+
+ const galleryMarkup = galleryPhotos.length
+  ? galleryPhotos.map((file, i) => {
+      const isLarge = i % 3 === 0;
+      return `<figure class="detail-frame ${isLarge ? 'frame-large' : 'frame-small'}">
+        <button class="frame-open" type="button" data-image-index="${i}" aria-label="View photograph ${i + 1}">
+          <img src="../../assets/images/${encodeURIComponent(file)}" alt="${escapeHTML(project.title)} — photograph ${String(i + 2).padStart(2, '0')}" loading="lazy">
+        </button>
+        <figcaption><span>FRAME ${String(i + 2).padStart(2, '0')}</span><span>RAGUNA PHOTOGRAPHY</span></figcaption>
+      </figure>`;
+    }).join('')
+  : '<p class="gallery-empty mono">MORE PHOTOGRAPHS COMING SOON</p>';
+
+ root.innerHTML = `
+  <div class="detail-topline">
+   <a href="../../#work">← BACK TO SELECTED WORK</a>
+   <span>2026 &nbsp; / &nbsp; ${escapeHTML(project.category)}</span>
+  </div>
+  <section class="detail-heading">
+   <p class="mono eyebrow">PROJECT ${escapeHTML(project.number)} &nbsp; / &nbsp; RAGUNA PHOTOGRAPHY</p>
+   <h1>${escapeHTML(project.title)}<span>.</span></h1>
+   <p class="detail-subtitle">${escapeHTML(project.subtitle)}</p>
+  </section>
+  <div class="detail-hero">
+   <img src="../../assets/images/${encodeURIComponent(project.cover)}" alt="${escapeHTML(project.title)} — cover photograph">
+  </div>
+  <section class="detail-info">
+   <div class="detail-story">
+    <span class="mono">THE STORY</span>
+    <p>${escapeHTML(project.story)}</p>
+   </div>
+   <div class="detail-meta">
+    <div><span class="mono">YEAR</span><b>2026</b></div>
+    <div><span class="mono">CATEGORY</span><b>${escapeHTML(project.category)}</b></div>
+    <div><span class="mono">PHOTOGRAPHER</span><b>Raguna</b></div>
+    <div><span class="mono">PHOTOGRAPHS</span><b>${String(allPhotos.length).padStart(2, '0')} FRAMES</b></div>
+   </div>
+  </section>
+  <section class="detail-gallery">
+   <div class="detail-gallery-head"><span class="mono">01 / THE COLLECTION</span><span class="mono">${String(galleryPhotos.length).padStart(2, '0')} ADDITIONAL PHOTOGRAPHS</span></div>
+   <div class="detail-gallery-grid">${galleryMarkup}</div>
+  </section>
+  <nav class="project-pagination">
+   <a href="../../#work">↖ ALL PROJECTS</a>
+   <a href="../../#contact">HAVE A PROJECT IN MIND? <b>LET'S TALK ↗</b></a>
+  </nav>`;
+
+ const dialog = document.getElementById('photo-lightbox');
+ const lightImg = dialog?.querySelector('img');
+ const counter = dialog?.querySelector('.lightbox-counter');
+ let current = 0;
+ const show = n => {
+  if (!galleryPhotos.length || !dialog || !lightImg || !counter) return;
+  current = (n + galleryPhotos.length) % galleryPhotos.length;
+  lightImg.src = `../../assets/images/${encodeURIComponent(galleryPhotos[current])}`;
+  lightImg.alt = `${project.title} — photograph ${current + 2}`;
+  counter.textContent = `${String(current + 2).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
+  if (!dialog.open) dialog.showModal();
+ };
+ root.querySelectorAll('.frame-open').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.imageIndex))));
+ dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());
+ dialog?.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current - 1));
+ dialog?.querySelector('.lightbox-next')?.addEventListener('click', () => show(current + 1));
+ dialog?.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+ document.addEventListener('keydown', event => {
+  if (!dialog?.open) return;
+  if (event.key === 'ArrowLeft') show(current - 1);
+  if (event.key === 'ArrowRight') show(current + 1);
+ });
 })();

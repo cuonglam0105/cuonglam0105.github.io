@@ -4,6 +4,79 @@ if (heroCover) {
   document.querySelector('.hero')?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
 }
 
+// About / photographer section content is managed from Studio Manager.
+const aboutSettings = window.RAGUNA_SITE_SETTINGS?.about;
+if (aboutSettings) {
+  const about = document.querySelector('.about');
+  const setText = (selector, value) => { const el = about?.querySelector(selector); if (el && typeof value === 'string') el.textContent = value; };
+  const image = about?.querySelector('.about-visual img');
+  if (image && aboutSettings.image) image.src = `assets/images/${encodeURIComponent(aboutSettings.image)}`;
+  setText('.section-top span:first-child', aboutSettings.sectionLabel);
+  setText('.about-visual > span', aboutSettings.caption);
+  setText('.about-copy .eyebrow', aboutSettings.eyebrow);
+  const title = about?.querySelector('.about-copy h2');
+  if (title) {
+    const first = document.createElement('span'); first.textContent = aboutSettings.titleLine1 || 'Seeing the';
+    const second = document.createElement('em'); second.textContent = aboutSettings.titleLine2 || 'unseen.';
+    title.replaceChildren(first, document.createElement('br'), second);
+  }
+  setText('.about-copy .about-lead', aboutSettings.lead);
+  const body = about?.querySelector('.about-copy .about-lead + p');
+  if (body && typeof aboutSettings.body === 'string') body.textContent = aboutSettings.body;
+  setText('.about-copy .signature', aboutSettings.signature);
+  const signature = about?.querySelector('.about-copy .signature');
+  if (signature) { const sub = document.createElement('span'); sub.textContent = aboutSettings.signatureSub || 'PHOTOGRAPHY'; signature.appendChild(sub); }
+}
+
+// Tools & Process / creative kit section content is managed from Studio Manager.
+const toolsSettings = window.RAGUNA_SITE_SETTINGS?.tools;
+if (toolsSettings) {
+  const section = document.querySelector('.tools');
+  const setText = (selector, value) => { const el = section?.querySelector(selector); if (el && typeof value === 'string') el.textContent = value; };
+  const top = section?.querySelector('.section-top');
+  if (top) {
+    const spans = top.querySelectorAll('span');
+    if (spans[0] && typeof toolsSettings.sectionLabel === 'string') spans[0].textContent = toolsSettings.sectionLabel;
+    if (spans[1] && typeof toolsSettings.kicker === 'string') spans[1].textContent = toolsSettings.kicker;
+  }
+  const title = section?.querySelector('.tools-grid h2');
+  if (title) {
+    const first = document.createElement('span'); first.textContent = toolsSettings.titleLine1 || 'Made with';
+    const second = document.createElement('em'); second.textContent = toolsSettings.titleLine2 || 'intention.';
+    title.replaceChildren(first, document.createElement('br'), second);
+  }
+  const rows = section?.querySelectorAll('.tool-list > div');
+  if (rows && Array.isArray(toolsSettings.rows)) toolsSettings.rows.slice(0, 4).forEach((row, i) => {
+    if (!rows[i]) return;
+    const label = rows[i].querySelector('.mono'); const value = rows[i].querySelector('b');
+    if (label && typeof row.label === 'string') label.textContent = row.label;
+    if (value && typeof row.value === 'string') value.textContent = row.value;
+  });
+}
+
+
+// Contact / social links are managed from Studio Manager.
+const contactSettings = window.RAGUNA_SITE_SETTINGS?.contact;
+if (contactSettings) {
+  const social = document.querySelector('.social-links');
+  if (social) {
+    const heading = social.querySelector('.social-heading');
+    if (heading && typeof contactSettings.heading === 'string') heading.textContent = contactSettings.heading;
+    const urls = [contactSettings.tiktok, contactSettings.facebook, contactSettings.website];
+    social.querySelectorAll('a').forEach((link, i) => {
+      const url = urls[i];
+      if (typeof url === 'string' && url.trim()) {
+        link.href = url.trim();
+        const display = link.querySelector('b');
+        if (display) display.textContent = url.trim().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+        link.hidden = false;
+      } else {
+        link.hidden = true;
+      }
+    });
+  }
+}
+
 // Shared interactions for RAGUNA Photography.
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.topbar nav');
