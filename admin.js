@@ -123,19 +123,20 @@ function cropPosition(kind){
   return {x:clampCrop(siteSettings.about?.imagePosition?.x??50),y:clampCrop(siteSettings.about?.imagePosition?.y??35)};
 }
 function applyCropPreview(kind){
-  const isHero=kind==='hero', frame=$(isHero?'hero-preview':'about-preview'), image=$(isHero?'hero-preview-image':'about-preview-image'), pos=cropPosition(kind);
-  if(!frame||!image)return;
-  image.style.objectPosition=`${pos.x}% ${pos.y}%`;
+  const isHero=kind==='hero', el=$(isHero?'hero-preview':'about-preview'), pos=cropPosition(kind);
+  if(!el)return;
+  el.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;
+  el.style.backgroundSize='cover, cover';
   const prefix=isHero?'hero':'about';
-  ['x','y'].forEach(axis=>{const slider=$(`${prefix}-position-${axis}`),out=$(`${prefix}-position-${axis}-value`);if(slider)slider.value=pos[axis];if(out)out.textContent=`${pos[axis]}%`;});
+  [`x`,`y`].forEach(axis=>{const slider=$(`${prefix}-position-${axis}`),out=$(`${prefix}-position-${axis}-value`);if(slider)slider.value=pos[axis];if(out)out.textContent=`${pos[axis]}%`;});
 }
-function setCropPreviewImage(kind,file,localUrl=null){
-  const isHero=kind==='hero', image=$(isHero?'hero-preview-image':'about-preview-image');
-  const src=localUrl||(file?`assets/images/${encodeURIComponent(file)}`:'');
-  if(image){image.src=src;image.alt=isHero?'Homepage hero cover preview':'Who am I portrait preview';}
-  applyCropPreview(kind);
+function setHeroPreview(file,localUrl=null){
+  const preview=$('hero-preview'),pos=cropPosition('hero');
+  const src=localUrl|| (file?`assets/images/${encodeURIComponent(file)}`:null);
+  preview.style.backgroundImage=src?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${src}")`:'none';
+  preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';
+  applyCropPreview('hero');
 }
-function setHeroPreview(file,localUrl=null){setCropPreviewImage('hero',file,localUrl);}
 function renderHeroSettings(){
   const select=$('hero-image-select'); if(!select)return;
   const images=allAvailableImages();
@@ -177,7 +178,11 @@ $('save-hero').addEventListener('click',async()=>{
 function aboutDefaults(){
  return {image:'photo-06.webp',imagePosition:{x:50,y:35},sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
 }
-function aboutImagePreview(file,localUrl=null){setCropPreviewImage('about',file,localUrl);}
+function aboutImagePreview(file,localUrl=null){
+ const preview=$('about-preview'),pos=cropPosition('about'),src=localUrl||(file?`assets/images/${encodeURIComponent(file)}`:null);
+ preview.style.backgroundImage=src?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("${src}")`:'none';
+ preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';applyCropPreview('about');
+}
 function renderAboutSettings(){
  const a={...aboutDefaults(),...(siteSettings.about||{})};
  const images=allAvailableImages(); if(a.image&&!images.includes(a.image))images.unshift(a.image);
@@ -212,39 +217,22 @@ $('save-about').addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent='SAVE ABOUT SECTION ↗';}
 });
 
-// Drag directly on each crop frame. The image element is repositioned on every pointer move,
-// so the crop is visible immediately (before saving or publishing).
+// Drag directly on each crop frame, or fine-tune with the X/Y sliders.
 function bindCropEditor(kind){
- const prefix=kind==='hero'?'hero':'about', frame=$(prefix+'-preview'), image=$(prefix+'-preview-image');
+ const prefix=kind==='hero'?'hero':'about', frame=$(prefix+'-preview');
  const update=(x,y)=>{
   const pos={x:Math.round(clampCrop(x)),y:Math.round(clampCrop(y))};
-  if(kind==='hero')siteSettings.heroPosition=pos;else siteSettings.about={...(siteSettings.about||{}),imagePosition:pos};
+  if(kind==='hero')siteSettings.heroPosition=pos;else{siteSettings.about={...(siteSettings.about||{}),imagePosition:pos};}
   applyCropPreview(kind);
   $(`${prefix}-save-state`).textContent='UNSAVED CHANGES';
  };
  ['x','y'].forEach(axis=>$(`${prefix}-position-${axis}`).addEventListener('input',e=>{const p=cropPosition(kind);p[axis]=Number(e.target.value);update(p.x,p.y);}));
  $(`${prefix}-position-reset`).addEventListener('click',()=>update(50,kind==='hero'?38:35));
  let drag=null;
- function overflow(){
-  if(!image||!image.naturalWidth||!image.naturalHeight)return {x:frame.clientWidth,y:frame.clientHeight};
-  const scale=Math.max(frame.clientWidth/image.naturalWidth,frame.clientHeight/image.naturalHeight);
-  return {x:Math.max(1,image.naturalWidth*scale-frame.clientWidth),y:Math.max(1,image.naturalHeight*scale-frame.clientHeight)};
- }
- frame.addEventListener('pointerdown',e=>{
-  if(e.button!==0&&e.pointerType==='mouse')return;
-  const p=cropPosition(kind);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:p};
-  frame.setPointerCapture(e.pointerId);frame.classList.add('is-dragging');e.preventDefault();
- });
- frame.addEventListener('pointermove',e=>{
-  if(!drag||drag.id!==e.pointerId)return;
-  const o=overflow(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  // CSS object-position moves across the image's actual overflow, not the frame's full width.
-  const nx=drag.start.x-(dx/o.x)*100,ny=drag.start.y-(dy/o.y)*100;
-  update(nx,ny);
- });
+ frame.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;const p=cropPosition(kind);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:p};frame.setPointerCapture(e.pointerId);frame.classList.add('is-dragging');e.preventDefault();});
+ frame.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=frame.getBoundingClientRect();const nx=drag.start.x-(e.clientX-drag.x)/Math.max(1,r.width)*100;const ny=drag.start.y-(e.clientY-drag.y)/Math.max(1,r.height)*100;update(nx,ny);});
  const stop=e=>{if(drag&&drag.id===e.pointerId){drag=null;frame.classList.remove('is-dragging');}};
- frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);
- frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('is-dragging');});
+ frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('is-dragging');});
 }
 bindCropEditor('hero');bindCropEditor('about');
 
@@ -369,7 +357,14 @@ function selectProject(slug){
  selectedSlug=slug; const p=projects.find(x=>x.slug===slug); if(!p)return;
  $('empty-state').hidden=true; $('project-form').hidden=false; $('editor-heading').textContent=p.title;
  $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
- pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); if($('image-library-panel')&&!$('image-library-panel').hidden&&imageLibraryFiles.length)renderImageLibrary(); $('save-state').textContent='LOADED';
+ pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderCompareSelectors(p,true); renderPhotos(); renderList(); if($('image-library-panel')&&!$('image-library-panel').hidden&&imageLibraryFiles.length)renderImageLibrary(); $('save-state').textContent='LOADED';
+}
+function renderCompareSelectors(project,reset=false){
+ const before=$('compare-before'),after=$('compare-after');if(!before||!after)return;
+ const options=['<option value="">DISABLED</option>',...(project.images||[]).map(file=>`<option value="${esc(file)}">${esc(file)}</option>`)];
+ const beforeValue=reset?(project.compareBefore||''):(before.value||project.compareBefore||''),afterValue=reset?(project.compareAfter||''):(after.value||project.compareAfter||'');
+ before.innerHTML=options.join('');after.innerHTML=options.join('');
+ before.value=beforeValue;after.value=afterValue;
 }
 function moveProjectPhoto(from,to){
  const p=projects.find(x=>x.slug===selectedSlug);if(!p||from===to||from<0||to<0||from>=p.images.length||to>=p.images.length)return;
@@ -377,6 +372,7 @@ function moveProjectPhoto(from,to){
 }
 function renderPhotos(){
  const p=projects.find(x=>x.slug===selectedSlug); if(!p)return;
+ renderCompareSelectors(p);
  $('photo-count').textContent=`(${p.images.length})`;
  $('photo-grid').innerHTML=p.images.map((file,i)=>`<div class="photo-card ${p.cover===file?'is-cover':''}" draggable="true" data-photo-index="${i}" aria-label="${esc(file)}, vị trí ${i+1}"><span class="photo-order">${String(i+1).padStart(2,'0')}</span><button type="button" class="drag-handle" aria-label="Kéo để sắp xếp ${esc(file)}" title="Kéo để đổi vị trí">⠿</button><img src="${localPreviewUrls[file]||`assets/images/${encodeURIComponent(file)}`}" loading="lazy" decoding="async" alt="" onerror="this.classList.add('image-load-error')"><span class="cover-badge" ${p.cover===file?'':'hidden'}>COVER</span><div class="photo-controls"><span class="filename" title="${esc(file)}">${esc(file)}</span><div class="photo-reorder"><button type="button" data-move-up="${i}" ${i===0?'disabled':''} aria-label="Move ${esc(file)} earlier">↑</button><button type="button" data-move-down="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move ${esc(file)} later">↓</button><span>DRAG TO REORDER</span></div><label class="cover-choice"><input type="radio" name="cover" value="${esc(file)}" ${p.cover===file?'checked':''}> Homepage cover</label><button type="button" class="remove-photo" data-remove="${esc(file)}">REMOVE FROM PROJECT ×</button></div></div>`).join('');
  const grid=$('photo-grid');let draggedIndex=null;
@@ -393,7 +389,8 @@ function renderPhotos(){
  grid.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
 }
 function dirty(){$('save-state').textContent='UNSAVED CHANGES';}
-['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing'].forEach(id=>$(id)?.addEventListener('input',dirty));
+['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing','compare-before','compare-after'].forEach(id=>$(id)?.addEventListener('input',dirty));
+['compare-before','compare-after'].forEach(id=>$(id)?.addEventListener('change',dirty));
 $('photo-files').addEventListener('change',e=>{pendingFiles=[...e.target.files];$('upload-queue').textContent=pendingFiles.length?`${pendingFiles.length} file(s) selected — ${pendingFiles.map(f=>f.name).join(', ')}`:'';});
 function validateImageFile(file){
  const allowed=['image/jpeg','image/png','image/webp','image/avif','image/gif'];
@@ -439,7 +436,7 @@ async function saveProject(){
  if(projects.some(x=>x.slug===newSlug&&x.slug!==p.slug)){toast('Slug này đã được project khác sử dụng.');return;}
  const oldSlug=p.slug; const button=$('save-project');button.disabled=true;button.textContent='SAVING…';
  try{
-  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
+  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});p.compareBefore=$('compare-before')?.value||'';p.compareAfter=$('compare-after')?.value||'';
   if(pendingFiles.length){
    const queue=[...pendingFiles];let completed=0;const failures=[];
    $('upload-queue').innerHTML=`<div class="upload-summary">Uploading ${queue.length} original photo(s) — no compression or format conversion.</div><div class="upload-progress"><span id="upload-progress-fill"></span></div><div class="upload-items" id="upload-items"></div>`;
@@ -549,7 +546,7 @@ function buildDraftSnapshot(){
  settings.approach={...oldApproach,sectionLabel:read('approach-section-label'),kicker:read('approach-section-kicker'),eyebrow:read('approach-eyebrow'),titleLine1:read('approach-title-line1'),titleLine2:read('approach-title-line2'),description:read('approach-description'),cards:Array.from({length:3},(_,i)=>({label:read(`approach-card${i+1}-label`),title:read(`approach-card${i+1}-title`),description:read(`approach-card${i+1}-description`),image:$(`approach-card${i+1}-image`)?.value||oldApproach.cards?.[i]?.image||''})),filmstrip:[...($('filmstrip-image-choices')?.querySelectorAll('input:checked')||[])].map(el=>el.value)};
  const draftProjects=JSON.parse(JSON.stringify(projects));
  const p=draftProjects.find(item=>item.slug===selectedSlug);
- if(p){p.title=read('title')||p.title;p.subtitle=read('subtitle');p.category=read('category');p.story=read('story');['concept','location','camera','lens','lighting','editing'].forEach(key=>p[key]=read(key));}
+ if(p){p.title=read('title')||p.title;p.subtitle=read('subtitle');p.category=read('category');p.story=read('story');['concept','location','camera','lens','lighting','editing'].forEach(key=>p[key]=read(key));p.compareBefore=read('compare-before');p.compareAfter=read('compare-after');}
  return {siteSettings:settings,projects:draftProjects,createdAt:new Date().toISOString()};
 }
 function openDraftPreview(projectMode=false){

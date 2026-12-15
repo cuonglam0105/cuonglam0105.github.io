@@ -7,7 +7,7 @@
 <title>RAGUNA — Studio Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=21">
 </head>
 <body>
 <header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / PRIVATE WORKSPACE</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
@@ -31,7 +31,7 @@
       <div class="panel-head"><div><p class="eyebrow">02 / HOMEPAGE HERO</p><h2>Hero cover image</h2><p class="muted">Chọn ảnh nền lớn phía sau dòng chữ “IMAGINE. CAPTURE. FEEL.” trên homepage.</p></div><span class="save-state" id="hero-save-state">CURRENT COVER</span></div>
       <div class="hero-settings-grid">
         <div class="crop-editor">
-          <div class="hero-preview crop-draggable" id="hero-preview" data-crop="hero" aria-label="Live preview ảnh Hero"><img class="crop-preview-image" id="hero-preview-image" alt="Hero cover preview" draggable="false"><span class="crop-live-badge">LIVE PREVIEW · DRAG TO REPOSITION</span></div>
+          <div class="hero-preview crop-draggable" id="hero-preview" data-crop="hero" role="img" aria-label="Kéo ảnh để căn chỉnh khung hero"><span>DRAG IMAGE TO REPOSITION</span></div>
           <div class="crop-controls"><label>Horizontal <input id="hero-position-x" type="range" min="0" max="100" value="50"><output id="hero-position-x-value">50%</output></label><label>Vertical <input id="hero-position-y" type="range" min="0" max="100" value="38"><output id="hero-position-y-value">38%</output></label><button type="button" class="text-btn crop-reset" id="hero-position-reset">RESET POSITION</button></div>
         </div>
         <div class="hero-settings-controls">
@@ -47,7 +47,7 @@
       <div class="panel-head"><div><p class="eyebrow">03 / ABOUT THE PHOTOGRAPHER</p><h2>Who am I section</h2><p class="muted">Thay ảnh chân dung, tiêu đề và toàn bộ nội dung ở khu vực “Seeing the unseen.” trên homepage.</p></div><span class="save-state" id="about-save-state">CURRENT CONTENT</span></div>
       <div class="about-settings-grid">
         <div class="crop-editor">
-          <div class="about-preview crop-draggable" id="about-preview" data-crop="about" aria-label="Live preview ảnh Who Am I"><img class="crop-preview-image" id="about-preview-image" alt="Who am I image preview" draggable="false"><span class="crop-live-badge">LIVE PREVIEW · DRAG TO REPOSITION</span></div>
+          <div class="about-preview crop-draggable" id="about-preview" data-crop="about" role="img" aria-label="Kéo ảnh để căn chỉnh khung About"><span>DRAG IMAGE TO REPOSITION</span></div>
           <div class="crop-controls"><label>Horizontal <input id="about-position-x" type="range" min="0" max="100" value="50"><output id="about-position-x-value">50%</output></label><label>Vertical <input id="about-position-y" type="range" min="0" max="100" value="35"><output id="about-position-y-value">35%</output></label><button type="button" class="text-btn crop-reset" id="about-position-reset">RESET POSITION</button></div>
         </div>
         <div class="about-image-controls">
@@ -161,6 +161,11 @@
             <label>Lighting<input id="lighting" maxlength="160" placeholder="Available light · Ambient city lights"></label>
             <label>Post-processing<input id="editing" maxlength="160" placeholder="Lightroom · Photoshop"></label>
           </div>
+          <div class="manager-subhead"><p class="eyebrow">BEFORE / AFTER COMPARISON</p><p class="muted">Tùy chọn: chọn ảnh gốc và ảnh hậu kỳ trong collection để tạo thanh trượt so sánh trên trang project.</p></div>
+          <div class="form-grid compare-fields">
+            <label>Original photograph<select id="compare-before"><option value="">DISABLED</option></select></label>
+            <label>Edited photograph<select id="compare-after"><option value="">DISABLED</option></select></label>
+          </div>
           <div class="upload-box"><div><p class="eyebrow">04 / ADD PHOTOGRAPHS</p><h3>Upload to this project</h3><p class="muted">Chọn nhiều ảnh cùng lúc. File gốc được lưu nguyên byte — không nén, không chuyển định dạng. PNG, JPEG, WebP, AVIF và GIF được hỗ trợ (tối đa 50 MB/ảnh).</p></div><label class="file-picker">CHOOSE PHOTOS<input id="photo-files" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple></label><div id="upload-queue" class="upload-queue"></div></div>
           <div class="collection-head"><div><p class="eyebrow">05 / COLLECTION</p><h3>Project photographs <span id="photo-count"></span></h3></div><p class="hint">Kéo thả ảnh để đổi thứ tự hiển thị. Có thể dùng nút ↑ ↓ để sắp xếp; chọn COVER để đổi ảnh đại diện homepage.</p></div>
           <div id="photo-grid" class="photo-grid"></div>
@@ -179,5 +184,5 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js"></script>
+<script src="admin.js?v=21"></script>
 </body></html>

@@ -1,7 +1,8 @@
 (() => {
  const projects = window.RAGUNA_PROJECTS || [];
  const slug = location.pathname.split('/').filter(Boolean).pop();
- const project = projects.find(item => item.slug === slug);
+ const projectIndex = projects.findIndex(item => item.slug === slug);
+ const project = projects[projectIndex];
  const root = document.getElementById('project-root');
  if (!root) return;
  if (!project) {
@@ -14,15 +15,21 @@
  // The cover is presented once at the top. The remaining photographs form the editorial gallery.
  const galleryPhotos = allPhotos.filter(file => file !== project.cover);
 
+ const pageDescription = `${project.title} — ${project.story || project.subtitle || 'Raguna Photography project.'}`;
+ const canonicalUrl = `${location.origin}${location.pathname}`;
  document.title = `${project.title} — RAGUNA Photography`;
- document.querySelector('meta[name="description"]')?.setAttribute('content', `${project.title} — ${project.story || project.subtitle || 'Raguna Photography project.'}`);
+ document.querySelector('meta[name="description"]')?.setAttribute('content', pageDescription);
+ const setMeta=(selector,attribute,value)=>{let node=document.head.querySelector(selector);if(!node){node=document.createElement('meta');if(selector.includes('property='))node.setAttribute('property',selector.match(/property="([^"]+)/)[1]);else node.setAttribute('name',selector.match(/name="([^"]+)/)[1]);document.head.appendChild(node);}node.setAttribute(attribute,value);};
+ setMeta('meta[property="og:title"]','content',document.title);setMeta('meta[property="og:description"]','content',pageDescription);setMeta('meta[property="og:type"]','content','article');setMeta('meta[property="og:url"]','content',canonicalUrl);setMeta('meta[property="og:image"]','content',`${location.origin}/assets/images/${encodeURIComponent(project.cover)}`);setMeta('meta[name="twitter:card"]','content','summary_large_image');setMeta('meta[name="twitter:title"]','content',document.title);setMeta('meta[name="twitter:description"]','content',pageDescription);
+ let canonical=document.querySelector('link[rel="canonical"]');if(!canonical){canonical=document.createElement('link');canonical.rel='canonical';document.head.appendChild(canonical);}canonical.href=canonicalUrl;
+ const schema=document.createElement('script');schema.type='application/ld+json';schema.textContent=JSON.stringify({'@context':'https://schema.org','@type':'Photograph','name':project.title,'description':pageDescription,'image':`${location.origin}/assets/images/${encodeURIComponent(project.cover)}`,'creator':{'@type':'Person','name':'Raguna'},'url':canonicalUrl});document.head.appendChild(schema);
 
  const galleryMarkup = galleryPhotos.length
   ? galleryPhotos.map((file, i) => {
       const isLarge = i % 3 === 0;
       return `<figure class="detail-frame ${isLarge ? 'frame-large' : 'frame-small'}">
         <button class="frame-open" type="button" data-image-index="${i + 1}" aria-label="View photograph ${i + 1}">
-          <img src="../../assets/images/${encodeURIComponent(file)}" alt="${escapeHTML(project.title)} — photograph ${String(i + 2).padStart(2, '0')}" loading="lazy">
+          <img src="../../assets/images/${encodeURIComponent(file)}" alt="${escapeHTML(project.title)} — photograph ${String(i + 2).padStart(2, '0')}" loading="lazy" decoding="async">
         </button>
         <figcaption><span>FRAME ${String(i + 2).padStart(2, '0')}</span><span>RAGUNA PHOTOGRAPHY</span></figcaption>
       </figure>`;
@@ -40,7 +47,7 @@
    <p class="detail-subtitle">${escapeHTML(project.subtitle)}</p>
   </section>
   <div class="detail-hero">
-   <button class="frame-open detail-cover-open" type="button" data-image-index="0" aria-label="View cover photograph"><img src="../../assets/images/${encodeURIComponent(project.cover)}" alt="${escapeHTML(project.title)} — cover photograph"><span>VIEW FULLSCREEN ↗</span></button>
+   <button class="frame-open detail-cover-open" type="button" data-image-index="0" aria-label="View cover photograph"><img src="../../assets/images/${encodeURIComponent(project.cover)}" alt="${escapeHTML(project.title)} — cover photograph" fetchpriority="high" decoding="async"><span>VIEW FULLSCREEN ↗</span></button>
   </div>
   <section class="detail-info">
    <div class="detail-story">
@@ -61,23 +68,27 @@
     ${[['LOCATION',project.location],['CAMERA',project.camera],['LENS',project.lens],['LIGHTING',project.lighting],['POST-PROCESSING',project.editing]].filter(row=>row[1]).map(row=>`<div class="behind-item"><span class="mono">${row[0]}</span><b>${escapeHTML(row[1])}</b></div>`).join('')}
    </div>
   </section>
+  ${project.compareBefore && project.compareAfter && project.compareBefore !== project.compareAfter ? `<section class="before-after-section"><div class="before-after-heading"><span class="mono">03 / THE COLOR PROCESS</span><h2>From original<br><em>to final frame.</em></h2><p class="mono">DRAG TO COMPARE</p></div><div class="before-after" data-compare><img class="compare-base" src="../../assets/images/${encodeURIComponent(project.compareBefore)}" alt="Original photograph before editing" loading="lazy"><div class="compare-overlay" style="clip-path:inset(0 0 0 50%)"><img src="../../assets/images/${encodeURIComponent(project.compareAfter)}" alt="Final edited photograph" loading="lazy"></div><span class="compare-label compare-label-before">ORIGINAL</span><span class="compare-label compare-label-after">EDITED</span><span class="compare-divider" aria-hidden="true"></span><input class="compare-range" type="range" min="0" max="100" value="50" aria-label="Compare original and edited photograph"></div></section>` : ''}
   <section class="detail-gallery">
    <div class="detail-gallery-head"><span class="mono">01 / THE COLLECTION</span><span class="mono">${String(galleryPhotos.length).padStart(2, '0')} ADDITIONAL PHOTOGRAPHS</span></div>
    <div class="detail-gallery-grid">${galleryMarkup}</div>
   </section>
   <nav class="project-pagination">
    <a href="../../#work">↖ ALL PROJECTS</a>
+   <div class="project-neighbours">${projects.length>1 ? `<a class="project-neighbour" href="../${encodeURIComponent(projects[(projectIndex-1+projects.length)%projects.length].slug)}/"><span class="mono">← PREVIOUS PROJECT</span><b>${escapeHTML(projects[(projectIndex-1+projects.length)%projects.length].title)}</b></a><a class="project-neighbour next" href="../${encodeURIComponent(projects[(projectIndex+1)%projects.length].slug)}/"><span class="mono">NEXT PROJECT →</span><b>${escapeHTML(projects[(projectIndex+1)%projects.length].title)}</b></a>` : ''}</div>
    <a href="../../#contact">HAVE A PROJECT IN MIND? <b>LET'S TALK ↗</b></a>
   </nav>`;
 
  const dialog = document.getElementById('photo-lightbox');
  const lightImg = dialog?.querySelector('img');
  const counter = dialog?.querySelector('.lightbox-counter');
- let current = 0;
+ let current = 0, zoomed = false;
+ const resetZoom=()=>{zoomed=false;if(lightImg){lightImg.style.transform='scale(1)';lightImg.style.cursor='zoom-in';}};
  const show = n => {
   if (!allPhotos.length || !dialog || !lightImg || !counter) return;
   current = (n + allPhotos.length) % allPhotos.length;
   lightImg.classList.remove('is-changing');
+  resetZoom();
   lightImg.src = `../../assets/images/${encodeURIComponent(allPhotos[current])}`;
   lightImg.onload = () => lightImg.classList.add('is-ready');
   // Preload adjacent originals so navigation feels immediate.
@@ -86,7 +97,12 @@
   counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
   if (!dialog.open) dialog.showModal();
  };
+ lightImg?.addEventListener('click',()=>{zoomed=!zoomed;lightImg.style.transform=zoomed?'scale(2)':'scale(1)';lightImg.style.cursor=zoomed?'zoom-out':'zoom-in';});
+ lightImg?.addEventListener('wheel',event=>{event.preventDefault();zoomed=event.deltaY<0;lightImg.style.transform=zoomed?'scale(2)':'scale(1)';lightImg.style.cursor=zoomed?'zoom-out':'zoom-in';},{passive:false});
+ dialog?.addEventListener('close',resetZoom);
  root.querySelectorAll('.frame-open').forEach(button => button.addEventListener('click', () => show(Number(button.dataset.imageIndex))));
+ const compare=root.querySelector('[data-compare]');const compareRange=compare?.querySelector('.compare-range');
+ compareRange?.addEventListener('input',()=>{const value=Number(compareRange.value);compare.querySelector('.compare-overlay').style.clipPath=`inset(0 0 0 ${value}%)`;compare.querySelector('.compare-divider').style.left=`${value}%`;});
  dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());
  dialog?.querySelector('.lightbox-prev')?.addEventListener('click', () => show(current - 1));
  dialog?.querySelector('.lightbox-next')?.addEventListener('click', () => show(current + 1));
