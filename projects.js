@@ -6,7 +6,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "Cyrene",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A soft fantasy portrait shaped by delicate pink tones, luminous details and a dreamy atmosphere.",
-    "cover": "photo-01.webp",
+    "cover": "photo-09.webp",
     "images": [
       "photo-01.webp",
       "photo-09.webp",
