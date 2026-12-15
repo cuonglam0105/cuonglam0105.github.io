@@ -1,15 +1,18 @@
 window.RAGUNA_PROJECTS = [
   {
-    "slug": "blossom-in-light",
+    "slug": "cyrene",
     "number": "01",
-    "title": "Blossom in Light",
-    "subtitle": "A DREAM IN PINK",
+    "title": "Cyrene",
+    "subtitle": "Cyrene",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A soft fantasy portrait shaped by delicate pink tones, luminous details and a dreamy atmosphere.",
     "cover": "photo-01.webp",
     "images": [
       "photo-01.webp",
-      "photo-09.webp"
+      "photo-09.webp",
+      "1797310886904-1-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
+      "1797310890584-2-9c3a2a43-19f7-4b92-a9c2-7f84d4410a49-masked.png",
+      "1797310894284-3-41083682-6630-47d7-86bb-00a9050f3e39-masked.png"
     ]
   },
   {
