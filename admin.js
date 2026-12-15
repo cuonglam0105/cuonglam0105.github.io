@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},seo:{title:'RAGUNA Photography — Cinematic Cosplay Portraits',description:'RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.',url:'https://cuonglam0105.github.io/',author:'Raguna',keywords:'cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography',image:'',verification:'',indexing:true},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},seo:{title:'RAGUNA Photography — Cinematic Cosplay Portraits',description:'RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.',url:'https://cuonglam0105.github.io/',author:'Raguna',keywords:'cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography',image:'',verification:'',indexing:true},analytics:{enabled:false,measurementId:'',trackProject:true,trackLightbox:true,trackContact:true},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
@@ -47,6 +47,8 @@ async function loadSiteSettings(){
   siteSettings.portfolio={...(siteSettings.portfolio||{})};
   siteSettings.approach={...(siteSettings.approach||{})};
   siteSettings.seo={title:'RAGUNA Photography — Cinematic Cosplay Portraits',description:'RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.',url:'https://cuonglam0105.github.io/',author:'Raguna',keywords:'cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography',indexing:true,...(siteSettings.seo||{})};
+  siteSettings.analytics={enabled:false,measurementId:'',trackProject:true,trackLightbox:true,trackContact:true,...(siteSettings.analytics||{})};
+  renderAnalyticsSettings();
   renderSiteSeoSettings();
   renderHeroSettings();
   renderAboutSettings();
@@ -103,6 +105,36 @@ $('save-site-seo')?.addEventListener('click',async()=>{
   toast('Đã lưu SEO và tạo sitemap.xml / robots.txt. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);$('site-seo-state').textContent='SAVE FAILED';toast(`Không lưu được SEO: ${e.message}`);}
  finally{button.disabled=false;button.textContent='SAVE SEO & GENERATE SITEMAP ↗';}
+});
+function renderAnalyticsSettings(){
+ const a={enabled:false,measurementId:'',trackProject:true,trackLightbox:true,trackContact:true,...(siteSettings.analytics||{})};
+ $('analytics-measurement-id').value=a.measurementId||'';$('analytics-enabled').checked=!!a.enabled;
+ $('analytics-track-project').checked=a.trackProject!==false;$('analytics-track-lightbox').checked=a.trackLightbox!==false;$('analytics-track-contact').checked=a.trackContact!==false;
+ updateAnalyticsPreview();$('analytics-save-state').textContent=a.enabled?'TRACKING ENABLED':(a.measurementId?'READY TO ENABLE':'NOT CONFIGURED');
+}
+function updateAnalyticsPreview(){
+ const id=$('analytics-measurement-id').value.trim().toUpperCase();const enabled=$('analytics-enabled').checked&&/^G-[A-Z0-9]+$/.test(id);
+ $('analytics-id-preview').textContent=id||'—';$('analytics-event-count').textContent=[ $('analytics-track-project').checked,$('analytics-track-lightbox').checked,$('analytics-track-contact').checked].filter(Boolean).length+' ENABLED';
+ $('analytics-health-dot').classList.toggle('is-on',enabled);$('analytics-health-title').textContent=enabled?'READY TO TRACK':'NOT ACTIVE';
+ $('analytics-health-copy').textContent=enabled?'GA4 will load after the website deploys.':'Nhập Measurement ID hợp lệ và bật tracking để kích hoạt.';
+}
+['analytics-measurement-id','analytics-enabled','analytics-track-project','analytics-track-lightbox','analytics-track-contact'].forEach(id=>$(id)?.addEventListener('input',()=>{$('analytics-save-state').textContent='UNSAVED CHANGES';updateAnalyticsPreview();}));
+$('save-analytics')?.addEventListener('click',async()=>{
+ const button=$('save-analytics');button.disabled=true;button.textContent='SAVING…';
+ try{
+  const measurementId=$('analytics-measurement-id').value.trim().toUpperCase();const enabled=$('analytics-enabled').checked;
+  if(enabled&&!/^G-[A-Z0-9]+$/.test(measurementId))throw new Error('Measurement ID không hợp lệ. Định dạng đúng: G-XXXXXXXXXX.');
+  if(measurementId&&!/^G-[A-Z0-9]+$/.test(measurementId))throw new Error('Measurement ID phải có định dạng G-XXXXXXXXXX.');
+  siteSettings.analytics={enabled,measurementId,trackProject:$('analytics-track-project').checked,trackLightbox:$('analytics-track-lightbox').checked,trackContact:$('analytics-track-contact').checked};
+  await saveSiteSettings();renderAnalyticsSettings();$('analytics-save-result').textContent=enabled?'Đã lưu cấu hình GA4. Tracking sẽ hoạt động sau khi GitHub Pages deploy hoàn tất.':'Đã lưu. Analytics hiện đang tắt; website không tải Google Analytics.';
+  toast(enabled?'Đã lưu cấu hình Google Analytics 4.':'Đã tắt website analytics.');
+ }catch(e){$('analytics-save-state').textContent='SAVE FAILED';toast(`Không lưu được Analytics: ${e.message}`);}
+ finally{button.disabled=false;button.textContent='SAVE ANALYTICS SETTINGS ↗';}
+});
+$('test-analytics')?.addEventListener('click',()=>{
+ const id=$('analytics-measurement-id').value.trim().toUpperCase();if(!/^G-[A-Z0-9]+$/.test(id)){toast('Nhập Measurement ID hợp lệ trước khi gửi test event.');return;}
+ if(!window.gtag){toast('Test event chỉ gửi được từ website đã deploy và đã bật GA4. Hãy mở website public sau khi publish.');return;}
+ window.gtag('event','studio_test_event',{event_category:'studio_manager',event_label:'RAGUNA V28 test'});toast('Đã gửi studio_test_event. Kiểm tra GA4 Realtime / DebugView.');
 });
 function setHeroPreview(file){
   const preview=$('hero-preview');

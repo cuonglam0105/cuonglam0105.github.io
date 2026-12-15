@@ -55,6 +55,39 @@
         </aside>
       </div>
     </section>
+    <section class="panel v28-analytics-panel" id="analytics-panel">
+      <div class="panel-head"><div><p class="eyebrow">V28 / AUDIENCE INSIGHTS</p><h2>Photography analytics dashboard</h2><p class="muted">Theo dõi lượt xem website và hành vi tương tác thông qua Google Analytics 4. Dashboard hiển thị trạng thái tracking và lối tắt tới báo cáo dữ liệu thực tế.</p></div><span class="save-state" id="analytics-save-state">NOT CONFIGURED</span></div>
+      <div class="v28-analytics-grid">
+        <div class="v28-analytics-fields">
+          <label>Google Analytics 4 Measurement ID<input id="analytics-measurement-id" maxlength="24" placeholder="G-XXXXXXXXXX" autocomplete="off"></label>
+          <p class="hint">Lấy Measurement ID trong Google Analytics → Admin → Data streams → Web stream details. Chỉ nhập mã dạng G-XXXXXXXXXX, không nhập API secret.</p>
+          <label class="v28-enable-toggle"><input id="analytics-enabled" type="checkbox"><span><b>Enable website analytics</b><small>Cho phép tải Google Analytics 4 trên homepage và các trang project sau khi publish.</small></span></label>
+          <div class="v28-event-options">
+            <p class="eyebrow">EVENT TRACKING</p>
+            <label><input id="analytics-track-project" type="checkbox"><span>Project views & project clicks</span></label>
+            <label><input id="analytics-track-lightbox" type="checkbox"><span>Photo / lightbox opens</span></label>
+            <label><input id="analytics-track-contact" type="checkbox"><span>Contact & social link clicks</span></label>
+          </div>
+          <div class="actions"><button type="button" id="save-analytics" class="btn primary">SAVE ANALYTICS SETTINGS ↗</button><button type="button" id="test-analytics" class="btn secondary">SEND TEST EVENT</button></div>
+          <p class="hint" id="analytics-save-result">Analytics mặc định tắt. Điền Measurement ID và bật tracking khi anh đã tạo GA4 property.</p>
+        </div>
+        <aside class="v28-analytics-side">
+          <p class="eyebrow">TRACKING HEALTH</p>
+          <div class="v28-health-card"><span class="v28-health-dot" id="analytics-health-dot"></span><div><b id="analytics-health-title">NOT CONFIGURED</b><small id="analytics-health-copy">Chưa kết nối Google Analytics 4.</small></div></div>
+          <div class="v28-metric-grid">
+            <div><small>MEASUREMENT ID</small><b id="analytics-id-preview">—</b></div>
+            <div><small>TRACKED PAGE TYPES</small><b>HOME + PROJECTS</b></div>
+            <div><small>CUSTOM EVENTS</small><b id="analytics-event-count">0 ENABLED</b></div>
+            <div><small>DATA SOURCE</small><b>GOOGLE ANALYTICS 4</b></div>
+          </div>
+          <a class="btn primary v28-report-link" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">OPEN GA4 REPORTS ↗</a>
+          <a class="v28-report-secondary" href="https://analytics.google.com/analytics/web/" target="_blank" rel="noopener noreferrer">OPEN REALTIME REPORT ↗</a>
+          <p class="hint">Số liệu không hiển thị giả lập trong Studio Manager. GA4 là nguồn dữ liệu chính thức; báo cáo realtime thường xuất hiện nhanh, báo cáo chuẩn có thể cần 24–48 giờ.</p>
+        </aside>
+      </div>
+      <div class="v28-event-catalog"><p class="eyebrow">EVENTS SENT TO GA4</p><div><span><b>page_view</b><small>Mỗi lần mở trang</small></span><span><b>project_view</b><small>Trang project được xem</small></span><span><b>project_click</b><small>Click project từ portfolio</small></span><span><b>lightbox_open</b><small>Mở ảnh fullscreen</small></span><span><b>contact_click</b><small>Click liên hệ</small></span><span><b>social_click</b><small>Click TikTok / Facebook / website</small></span></div></div>
+      <p class="v28-privacy-note"><b>Privacy note:</b> GA4 có thể sử dụng cookie và thu thập dữ liệu truy cập theo cấu hình Google Analytics. Hãy cập nhật thông báo quyền riêng tư/cookie phù hợp trước khi bật tracking. Không gửi tên, email, số điện thoại hoặc dữ liệu cá nhân vào event parameters.</p>
+    </section>
     <section class="panel hero-settings-panel">
       <div class="panel-head"><div><p class="eyebrow">02 / HOMEPAGE HERO</p><h2>Hero cover image</h2><p class="muted">Chọn ảnh nền lớn phía sau dòng chữ “IMAGINE. CAPTURE. FEEL.” trên homepage.</p></div><span class="save-state" id="hero-save-state">CURRENT COVER</span></div>
       <div class="hero-settings-grid">
@@ -223,5 +256,5 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=26"></script>
+<script src="admin.js?v=28"></script>
 </body></html>

@@ -164,3 +164,55 @@ if ('IntersectionObserver' in window) { const observer = new IntersectionObserve
   const schema={'@context':'https://schema.org','@type':'Photograph','name':title,'description':description,'url':base,'image':image||undefined,'creator':{'@type':'Person','name':seo.author||'Raguna'},'inLanguage':'en'};
   const script=document.createElement('script');script.id='raguna-v27-website-schema';script.type='application/ld+json';script.textContent=JSON.stringify(schema);document.head.appendChild(script);
 })();
+
+
+/* RAGUNA V28 — Google Analytics 4 integration and portfolio interaction events.
+   Analytics stays disabled unless explicitly enabled in Studio Manager. */
+(() => {
+  const start = () => {
+    const config = window.RAGUNA_SITE_SETTINGS?.analytics || {};
+    const measurementId = String(config.measurementId || '').trim().toUpperCase();
+    if (!config.enabled || !/^G-[A-Z0-9]+$/.test(measurementId)) return;
+    if (window.__ragunaGA4Initialized) return;
+    window.__ragunaGA4Initialized = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', measurementId, { send_page_view: true });
+    const loader = document.createElement('script');
+    loader.async = true;
+    loader.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`;
+    loader.crossOrigin = 'anonymous';
+    document.head.appendChild(loader);
+
+    const slug = location.pathname.match(/\/work\/([^/]+)/)?.[1] || '';
+    const project = (window.RAGUNA_PROJECTS || []).find(item => item.slug === decodeURIComponent(slug));
+    const pageType = project ? 'project' : 'home';
+    const send = (name, params={}) => window.gtag('event', name, { page_type:pageType, page_path:location.pathname, ...params });
+    if (project && config.trackProject !== false) send('project_view', { project_slug:project.slug, project_title:project.title, project_category:project.category || '' });
+
+    document.addEventListener('click', event => {
+      const projectLink = event.target.closest('#project-grid a.project');
+      if (projectLink && config.trackProject !== false) {
+        const targetSlug = projectLink.getAttribute('href')?.split('/').filter(Boolean).pop() || '';
+        const target = (window.RAGUNA_PROJECTS || []).find(item => item.slug === targetSlug);
+        send('project_click', { project_slug:targetSlug, project_title:target?.title || '' });
+      }
+      const photoButton = event.target.closest('.frame-open, .detail-cover-open, .home-lightbox-open');
+      if (photoButton && config.trackLightbox !== false) {
+        send('lightbox_open', { project_slug:project?.slug || '', image_index:Number(photoButton.dataset.imageIndex || 0) });
+      }
+      const socialLink = event.target.closest('[data-social]');
+      if (socialLink && config.trackContact !== false) send('social_click', { link_platform:socialLink.dataset.social || 'other' });
+      const contactLink = event.target.closest('a[href^="mailto:"], a[href^="tel:"], .contact-cta');
+      if (contactLink && config.trackContact !== false) send('contact_click', { contact_method:contactLink.href?.startsWith('mailto:') ? 'email' : contactLink.href?.startsWith('tel:') ? 'phone' : 'contact_link' });
+    }, { passive:true });
+  };
+  if (window.RAGUNA_SITE_SETTINGS) { start(); return; }
+  const onProjectPage = /\/work\//.test(location.pathname);
+  const settingsScript = document.createElement('script');
+  settingsScript.src = onProjectPage ? '../../site-settings.js' : 'site-settings.js';
+  settingsScript.onload = start;
+  settingsScript.onerror = () => {};
+  document.head.appendChild(settingsScript);
+})();
