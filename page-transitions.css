@@ -38,3 +38,8 @@
   .raguna-transition-layer { display: none !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* V26 preview indicator for unpublished project reviews */
+.v26-preview-banner{position:relative;z-index:99999;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 22px;background:#d8c9a7;color:#171612;font:10px 'DM Mono',monospace;letter-spacing:.1em}
+.v26-preview-banner a{color:inherit;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:2px}
+@media(max-width:560px){.v26-preview-banner{padding:9px 12px;font-size:8px}}

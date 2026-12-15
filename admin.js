@@ -1,65 +1,9 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',heroPosition:{x:50,y:38},about:{image:'photo-06.webp',imagePosition:{x:50,y:35},sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], localPreviewUrls={}, siteSettings={heroImage:'photo-03.webp',about:{image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'},contact:{heading:'MORE WAYS TO CONNECT',tiktok:'https://www.tiktok.com/@ragunaofficalchannel',facebook:'https://www.facebook.com/cuong.lam.473846/',website:'https://cuonglam0105.github.io/'},portfolio:{titleLine1:'Selected',titleLine2:'frames.',description:'A collection of characters, colors and fleeting moments — captured with a cinematic eye.'},approach:{sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']},tools:{sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]}}, pendingHeroFile=null, pendingAboutFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
-const toast = (msg, duration=5200, type='info') => {
-  const el=$('toast');
-  el.textContent=msg;
-  el.dataset.state=type;
-  el.classList.add('show');
-  clearTimeout(toast.t);
-  if(duration>0) toast.t=setTimeout(()=>el.classList.remove('show'),duration);
-};
-let publishMonitorId=0;
-const publishWait = ms => new Promise(resolve=>setTimeout(resolve,ms));
-function monitorPagesPublish(label='thay đổi'){
-  const monitorId=++publishMonitorId;
-  const startedAt=Date.now();
-  toast(`Đã lưu ${label} lên GitHub. Đang chờ GitHub Pages bắt đầu publish…`,0,'working');
-  (async()=>{
-    const deadline=startedAt+180000;
-    let sawRun=false;
-    while(Date.now()<deadline && monitorId===publishMonitorId){
-      try{
-        const data=await api(`/repos/${owner}/${repo}/actions/runs?per_page=15`);
-        const runs=(data.workflow_runs||[]).filter(run=>{
-          const created=Date.parse(run.created_at||'');
-          const name=String(run.name||'').toLowerCase();
-          const title=String(run.display_title||'').toLowerCase();
-          const isPages=name.includes('pages')||title.includes('pages')||name.includes('deploy');
-          return created>=startedAt-15000 && (run.head_branch===branch || isPages) && isPages;
-        });
-        const run=runs.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at))[0];
-        if(run){
-          sawRun=true;
-          if(run.status!=='completed'){
-            toast(`Đã lưu ${label}. GitHub Pages đang build và deploy…`,0,'working');
-          }else if(run.conclusion==='success'){
-            toast(`Published! ${label} đã được cập nhật thành công trên website.`,8500,'success');
-            return;
-          }else if(['failure','cancelled','timed_out','action_required'].includes(run.conclusion)){
-            toast(`Đã lưu ${label} lên GitHub nhưng GitHub Pages publish không thành công (${run.conclusion}). Anh kiểm tra tab Actions nhé.`,12000,'error');
-            return;
-          }else{
-            toast(`GitHub Pages đã kết thúc build (${run.conclusion||'unknown'}). Anh kiểm tra website giúp em nhé.`,9000,'info');
-            return;
-          }
-        }else if(Date.now()-startedAt>25000){
-          toast(`Đã lưu ${label} lên GitHub. GitHub Pages đang chờ khởi chạy build…`,0,'working');
-        }
-      }catch(error){
-        console.warn('Cannot read GitHub Pages deployment status:',error);
-        toast(`Đã lưu ${label} lên GitHub. Không đọc được trạng thái Actions; anh có thể kiểm tra tiến trình trong tab Actions.`,10000,'info');
-        return;
-      }
-      await publishWait(7000);
-    }
-    if(monitorId===publishMonitorId){
-      toast(sawRun?`GitHub Pages vẫn đang xử lý ${label}. Anh có thể kiểm tra tab Actions để xem tiến trình mới nhất.`:`Đã lưu ${label} lên GitHub. Chưa tìm thấy build tương ứng; anh kiểm tra tab Actions nếu website chưa cập nhật.`,12000,'info');
-    }
-  })();
-}
+const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
   const r=await fetch(`${API}${path}`,{...options,headers:{...headers(),...(options.headers||{})}});
   const data=await r.json().catch(()=>({}));
@@ -83,6 +27,7 @@ async function loadProjects(){
   const match=f.text.match(/window\.RAGUNA_PROJECTS\s*=\s*([\s\S]*?)\s*;?\s*$/);
   if(!match) throw new Error('Không đọc được projects.js. Hãy kiểm tra file catalog.');
   projects=(new Function(`return (${match[1]})`))();
+  projects.forEach(p=>{ if(!p.status) p.status=(p.published===false?'draft':(p.archived?'archived':'published')); if(typeof p.featured!=='boolean') p.featured=false; });
   return f;
 }
 async function saveCatalog(message='Update portfolio projects'){
@@ -117,25 +62,9 @@ async function saveSiteSettings(){
 function allAvailableImages(){
   return [...new Set(projects.flatMap(p=>p.images||[]))].sort((a,b)=>a.localeCompare(b));
 }
-function clampCrop(value){return Math.max(0,Math.min(100,Number(value)||0));}
-function cropPosition(kind){
-  if(kind==='hero') return {x:clampCrop(siteSettings.heroPosition?.x??50),y:clampCrop(siteSettings.heroPosition?.y??38)};
-  return {x:clampCrop(siteSettings.about?.imagePosition?.x??50),y:clampCrop(siteSettings.about?.imagePosition?.y??35)};
-}
-function applyCropPreview(kind){
-  const isHero=kind==='hero', el=$(isHero?'hero-preview':'about-preview'), pos=cropPosition(kind);
-  if(!el)return;
-  el.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;
-  el.style.backgroundSize='cover, cover';
-  const prefix=isHero?'hero':'about';
-  [`x`,`y`].forEach(axis=>{const slider=$(`${prefix}-position-${axis}`),out=$(`${prefix}-position-${axis}-value`);if(slider)slider.value=pos[axis];if(out)out.textContent=`${pos[axis]}%`;});
-}
-function setHeroPreview(file,localUrl=null){
-  const preview=$('hero-preview'),pos=cropPosition('hero');
-  const src=localUrl|| (file?`assets/images/${encodeURIComponent(file)}`:null);
-  preview.style.backgroundImage=src?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${src}")`:'none';
-  preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';
-  applyCropPreview('hero');
+function setHeroPreview(file){
+  const preview=$('hero-preview');
+  preview.style.backgroundImage=file?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("assets/images/${encodeURIComponent(file)}")`:'none';
 }
 function renderHeroSettings(){
   const select=$('hero-image-select'); if(!select)return;
@@ -153,7 +82,7 @@ $('hero-image-upload').addEventListener('change',e=>{
   if(!/^image\/(jpeg|png|webp|avif)$/.test(pendingHeroFile.type)){toast('Định dạng ảnh không hỗ trợ.');pendingHeroFile=null;return;}
   if(pendingHeroFile.size>15*1024*1024){toast('Ảnh lớn hơn 15 MB. Hãy resize ảnh trước khi upload.');pendingHeroFile=null;return;}
   const url=URL.createObjectURL(pendingHeroFile);
-  setHeroPreview(null,url);
+  $('hero-preview').style.backgroundImage=`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${url}")`;
   $('hero-upload-status').textContent=`Selected: ${pendingHeroFile.name}`;
   $('hero-save-state').textContent='UNSAVED CHANGES';
 });
@@ -167,21 +96,18 @@ $('save-hero').addEventListener('click',async()=>{
     }
     if(!filename)throw new Error('Hãy chọn hoặc upload một ảnh bìa.');
     siteSettings.heroImage=filename;
-    siteSettings.heroPosition=cropPosition('hero');
     await saveSiteSettings();
     pendingHeroFile=null;$('hero-image-upload').value='';$('hero-upload-status').textContent='';
     renderHeroSettings();
-    monitorPagesPublish('ảnh bìa homepage');
+    toast('Đã cập nhật ảnh bìa homepage. GitHub Pages sẽ publish sau khi build xong.');
   }catch(e){console.error(e);toast(`Không cập nhật được ảnh bìa: ${e.message}`);$('hero-save-state').textContent='SAVE FAILED';}
   finally{button.disabled=false;button.textContent='SAVE HOMEPAGE COVER ↗';}
 });
 function aboutDefaults(){
- return {image:'photo-06.webp',imagePosition:{x:50,y:35},sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
+ return {image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
 }
-function aboutImagePreview(file,localUrl=null){
- const preview=$('about-preview'),pos=cropPosition('about'),src=localUrl||(file?`assets/images/${encodeURIComponent(file)}`:null);
- preview.style.backgroundImage=src?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("${src}")`:'none';
- preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';applyCropPreview('about');
+function aboutImagePreview(file){
+ $('about-preview').style.backgroundImage=file?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("assets/images/${encodeURIComponent(file)}")`:'none';
 }
 function renderAboutSettings(){
  const a={...aboutDefaults(),...(siteSettings.about||{})};
@@ -197,7 +123,7 @@ $('about-image-upload').addEventListener('change',e=>{
  pendingAboutFile=e.target.files?.[0]||null;if(!pendingAboutFile)return;
  if(!/^image\/(jpeg|png|webp|avif)$/.test(pendingAboutFile.type)){toast('Định dạng ảnh không hỗ trợ.');pendingAboutFile=null;return;}
  if(pendingAboutFile.size>15*1024*1024){toast('Ảnh lớn hơn 15 MB. Hãy resize ảnh trước khi upload.');pendingAboutFile=null;return;}
- const url=URL.createObjectURL(pendingAboutFile);aboutImagePreview(null,url);
+ const url=URL.createObjectURL(pendingAboutFile);$('about-preview').style.backgroundImage=`url("${url}")`;
  $('about-upload-status').textContent=`Selected: ${pendingAboutFile.name}`;$('about-save-state').textContent='UNSAVED CHANGES';
 });
 ['about-section-label','about-eyebrow','about-title-line1','about-title-line2','about-lead','about-body','about-caption','about-signature','about-signature-sub'].forEach(id=>$(id).addEventListener('input',()=>$('about-save-state').textContent='UNSAVED CHANGES'));
@@ -210,31 +136,12 @@ $('save-about').addEventListener('click',async()=>{
   let filename=$('about-image-select').value;
   if(pendingAboutFile){$('about-upload-status').textContent='Uploading about portrait…';filename=await uploadPhoto(pendingAboutFile,Math.floor(Math.random()*100000));}
   if(!filename)throw new Error('Hãy chọn hoặc upload ảnh cho phần giới thiệu.');
-  a.image=filename;a.imagePosition=cropPosition('about');siteSettings.about=a;await saveSiteSettings();
+  a.image=filename;siteSettings.about=a;await saveSiteSettings();
   pendingAboutFile=null;$('about-image-upload').value='';$('about-upload-status').textContent='';renderAboutSettings();
-  monitorPagesPublish('phần giới thiệu photographer');
+  toast('Đã cập nhật phần giới thiệu photographer. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được phần giới thiệu: ${e.message}`);$('about-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE ABOUT SECTION ↗';}
 });
-
-// Drag directly on each crop frame, or fine-tune with the X/Y sliders.
-function bindCropEditor(kind){
- const prefix=kind==='hero'?'hero':'about', frame=$(prefix+'-preview');
- const update=(x,y)=>{
-  const pos={x:Math.round(clampCrop(x)),y:Math.round(clampCrop(y))};
-  if(kind==='hero')siteSettings.heroPosition=pos;else{siteSettings.about={...(siteSettings.about||{}),imagePosition:pos};}
-  applyCropPreview(kind);
-  $(`${prefix}-save-state`).textContent='UNSAVED CHANGES';
- };
- ['x','y'].forEach(axis=>$(`${prefix}-position-${axis}`).addEventListener('input',e=>{const p=cropPosition(kind);p[axis]=Number(e.target.value);update(p.x,p.y);}));
- $(`${prefix}-position-reset`).addEventListener('click',()=>update(50,kind==='hero'?38:35));
- let drag=null;
- frame.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;const p=cropPosition(kind);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:p};frame.setPointerCapture(e.pointerId);frame.classList.add('is-dragging');e.preventDefault();});
- frame.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=frame.getBoundingClientRect();const nx=drag.start.x-(e.clientX-drag.x)/Math.max(1,r.width)*100;const ny=drag.start.y-(e.clientY-drag.y)/Math.max(1,r.height)*100;update(nx,ny);});
- const stop=e=>{if(drag&&drag.id===e.pointerId){drag=null;frame.classList.remove('is-dragging');}};
- frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('is-dragging');});
-}
-bindCropEditor('hero');bindCropEditor('about');
 
 function toolsDefaults(){
  return {sectionLabel:'04 / TOOLS & PROCESS',kicker:'THE CREATIVE KIT',titleLine1:'Made with',titleLine2:'intention.',rows:[{label:'01 / CAMERA',value:'Canon EOS R50'},{label:'02 / LENSES',value:'RF 35mm · RF 85mm'},{label:'03 / COLOR',value:'Lightroom · Photoshop'},{label:'04 / APPROACH',value:'Light · Character · Emotion'}]};
@@ -256,7 +163,7 @@ $('save-tools').addEventListener('click',async()=>{
   t.titleLine1=$('tools-title-line1').value.trim();t.titleLine2=$('tools-title-line2').value.trim();
   t.rows=Array.from({length:4},(_,i)=>({label:$(`tools-row${i+1}-label`).value.trim(),value:$(`tools-row${i+1}-value`).value.trim()}));
   siteSettings.tools=t;await saveSiteSettings();renderToolsSettings();
-  monitorPagesPublish('Tools & Process');
+  toast('Đã cập nhật Tools & Process. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Tools & Process: ${e.message}`);$('tools-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE TOOLS & PROCESS ↗';}
 });
@@ -281,7 +188,7 @@ $('save-portfolio').addEventListener('click',async()=>{
   p.description=$('portfolio-description').value.trim();
   if(!p.titleLine1||!p.titleLine2||!p.description) throw new Error('Vui lòng nhập đủ hai dòng tiêu đề và mô tả.');
   siteSettings.portfolio=p;await saveSiteSettings();renderPortfolioSettings();
-  monitorPagesPublish('Portfolio intro');
+  toast('Đã cập nhật Portfolio intro. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Portfolio intro: ${e.message}`);$('portfolio-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE PORTFOLIO INTRO ↗';}
 });
@@ -313,7 +220,7 @@ $('save-approach').addEventListener('click',async()=>{
   a.filmstrip=[...$('filmstrip-image-choices').querySelectorAll('input:checked')].map(el=>el.value);
   if(!a.titleLine1||!a.titleLine2||!a.description||a.cards.some(c=>!c.label||!c.title||!c.description||!c.image))throw new Error('Vui lòng điền đủ nội dung và chọn ảnh cho cả 3 thẻ.');
   if(a.filmstrip.length<2)throw new Error('Hãy chọn ít nhất 2 ảnh cho slideshow ngang.');
-  siteSettings.approach=a;await saveSiteSettings();renderApproachSettings();monitorPagesPublish('Approach và slideshow');
+  siteSettings.approach=a;await saveSiteSettings();renderApproachSettings();toast('Đã cập nhật Approach và slideshow ngang. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Approach: ${e.message}`);$('approach-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE APPROACH & SLIDESHOW ↗';}
 });
@@ -342,37 +249,51 @@ $('save-contact').addEventListener('click',async()=>{
    if(c[key] && !/^https:\/\//i.test(c[key])) throw new Error(`${key} phải bắt đầu bằng https://`);
   }
   siteSettings.contact=c;await saveSiteSettings();renderContactSettings();
-  monitorPagesPublish('các liên kết liên hệ');
+  toast('Đã cập nhật các liên kết liên hệ. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được liên hệ: ${e.message}`);$('contact-save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE CONTACT LINKS ↗';}
 });
 
 function slugify(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function statusLabel(p){return (p.status||'published').toUpperCase();}
 function renderList(){
- $('project-list').innerHTML=projects.map(p=>`<button class="project-item ${p.slug===selectedSlug?'active':''}" data-slug="${esc(p.slug)}"><img src="assets/images/${encodeURIComponent(p.cover)}" onerror="this.style.visibility='hidden'" alt=""><span><b>${esc(p.title)}</b><small>${p.images.length} PHOTOS · ${esc(p.slug)}</small></span></button>`).join('');
+ $('project-list').innerHTML=projects.map(p=>`<button class="project-item ${p.slug===selectedSlug?'active':''}" data-slug="${esc(p.slug)}"><img src="assets/images/${encodeURIComponent(p.cover||'')}" onerror="this.style.visibility='hidden'" alt=""><span><b>${esc(p.title)}</b><small>${(p.images||[]).length} PHOTOS · ${esc(p.slug)}</small><i class="v26-list-status ${esc(p.status||'published')}">${statusLabel(p)}${p.featured?' · FEATURED':''}</i></span></button>`).join('');
  $('project-list').querySelectorAll('[data-slug]').forEach(b=>b.addEventListener('click',()=>selectProject(b.dataset.slug)));
+}
+function renderProjectControls(p){
+ $('project-status').value=p.status||'published';$('project-featured').checked=!!p.featured;
+ $('project-status-badge').textContent=statusLabel(p);$('project-status-badge').className=`v26-status-badge ${p.status||'published'}`;
+ const options=[...new Set([...(p.images||[]),p.cover,p.seoImage].filter(Boolean))];
+ $('seo-image').innerHTML='<option value="">Use project cover</option>'+options.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('');
+ $('seo-title').value=p.seoTitle||'';$('seo-description').value=p.seoDescription||'';$('seo-image').value=p.seoImage||'';
+ $('publish-project').textContent=(p.status==='published'?'PUBLISHED ✓':'PUBLISH');
+ $('archive-project').textContent=(p.status==='archived'?'UNARCHIVE':'ARCHIVE');
 }
 function selectProject(slug){
  selectedSlug=slug; const p=projects.find(x=>x.slug===slug); if(!p)return;
  $('empty-state').hidden=true; $('project-form').hidden=false; $('editor-heading').textContent=p.title;
  $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
- pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderCompareSelectors(p,true); renderPhotos(); renderList(); if($('image-library-panel')&&!$('image-library-panel').hidden&&imageLibraryFiles.length)renderImageLibrary(); $('save-state').textContent='LOADED';
+ renderProjectControls(p);pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); $('save-state').textContent='LOADED';
 }
-function renderCompareSelectors(project,reset=false){
- const before=$('compare-before'),after=$('compare-after');if(!before||!after)return;
- const options=['<option value="">DISABLED</option>',...(project.images||[]).map(file=>`<option value="${esc(file)}">${esc(file)}</option>`)];
- const beforeValue=reset?(project.compareBefore||''):(before.value||project.compareBefore||''),afterValue=reset?(project.compareAfter||''):(after.value||project.compareAfter||'');
- before.innerHTML=options.join('');after.innerHTML=options.join('');
- before.value=beforeValue;after.value=afterValue;
+async function commitProjectControl(message){
+ const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;
+ const button=$('save-project');
+ try{await saveCatalog(message||`Update project settings: ${p.title}`);renderList();renderProjectControls(p);$('save-state').textContent='SAVED';toast('Đã cập nhật trạng thái project trên GitHub.');}
+ catch(e){toast(`Không cập nhật được: ${e.message}`);}
 }
+$('project-status').addEventListener('change',()=>{const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;p.status=$('project-status').value;p.published=p.status==='published';p.archived=p.status==='archived';renderProjectControls(p);dirty();});
+$('project-featured').addEventListener('change',()=>{const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;p.featured=$('project-featured').checked;if(p.featured)projects.forEach(other=>{if(other!==p)other.featured=false;});renderList();dirty();});
+$('preview-project').addEventListener('click',()=>{const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;window.open(`work/${encodeURIComponent(p.slug)}/?preview=1`,'_blank','noopener');});
+$('publish-project').addEventListener('click',async()=>{const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;p.status='published';p.published=true;p.archived=false;$('project-status').value='published';renderProjectControls(p);await commitProjectControl(`Publish project: ${p.title}`);});
+$('archive-project').addEventListener('click',async()=>{const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;const next=p.status==='archived'?'published':'archived';if(next==='archived'&&!confirm(`Archive project "${p.title}"? Project sẽ ẩn khỏi portfolio nhưng không xóa ảnh.`))return;p.status=next;p.archived=next==='archived';p.published=next==='published';$('project-status').value=next;renderProjectControls(p);await commitProjectControl(`${next==='archived'?'Archive':'Restore'} project: ${p.title}`);});
+$('duplicate-project').addEventListener('click',async()=>{const source=projects.find(x=>x.slug===selectedSlug);if(!source)return;const title=prompt('Tên project bản sao:',`${source.title} — Copy`);if(!title)return;let slug=slugify(title);if(!slug)return;if(projects.some(x=>x.slug===slug)){toast('Slug đã tồn tại. Hãy đổi tên bản sao.');return;}const copy=JSON.parse(JSON.stringify(source));copy.title=title;copy.slug=slug;copy.number=String(Math.max(0,...projects.map(x=>Number(x.number)||0))+1).padStart(2,'0');copy.status='draft';copy.published=false;copy.archived=false;copy.featured=false;copy.seoTitle='';copy.seoDescription='';copy.seoImage='';projects.push(copy);try{const template=await getFile('work/_template/index.html');await putFile(`work/${slug}/index.html`,template.text,`Duplicate project: ${title}`);await saveCatalog(`Duplicate project: ${title}`);selectProject(slug);toast('Đã nhân bản project dưới dạng Draft. Ảnh dùng lại file gốc, không tạo bản sao dung lượng.');}catch(e){projects=projects.filter(x=>x!==copy);toast(`Không nhân bản được: ${e.message}`);}});
 function moveProjectPhoto(from,to){
  const p=projects.find(x=>x.slug===selectedSlug);if(!p||from===to||from<0||to<0||from>=p.images.length||to>=p.images.length)return;
  const [photo]=p.images.splice(from,1);p.images.splice(to,0,photo);renderPhotos();dirty();
 }
 function renderPhotos(){
  const p=projects.find(x=>x.slug===selectedSlug); if(!p)return;
- renderCompareSelectors(p);
  $('photo-count').textContent=`(${p.images.length})`;
  $('photo-grid').innerHTML=p.images.map((file,i)=>`<div class="photo-card ${p.cover===file?'is-cover':''}" draggable="true" data-photo-index="${i}" aria-label="${esc(file)}, vị trí ${i+1}"><span class="photo-order">${String(i+1).padStart(2,'0')}</span><button type="button" class="drag-handle" aria-label="Kéo để sắp xếp ${esc(file)}" title="Kéo để đổi vị trí">⠿</button><img src="${localPreviewUrls[file]||`assets/images/${encodeURIComponent(file)}`}" loading="lazy" decoding="async" alt="" onerror="this.classList.add('image-load-error')"><span class="cover-badge" ${p.cover===file?'':'hidden'}>COVER</span><div class="photo-controls"><span class="filename" title="${esc(file)}">${esc(file)}</span><div class="photo-reorder"><button type="button" data-move-up="${i}" ${i===0?'disabled':''} aria-label="Move ${esc(file)} earlier">↑</button><button type="button" data-move-down="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move ${esc(file)} later">↓</button><span>DRAG TO REORDER</span></div><label class="cover-choice"><input type="radio" name="cover" value="${esc(file)}" ${p.cover===file?'checked':''}> Homepage cover</label><button type="button" class="remove-photo" data-remove="${esc(file)}">REMOVE FROM PROJECT ×</button></div></div>`).join('');
  const grid=$('photo-grid');let draggedIndex=null;
@@ -389,8 +310,7 @@ function renderPhotos(){
  grid.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
 }
 function dirty(){$('save-state').textContent='UNSAVED CHANGES';}
-['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing','compare-before','compare-after'].forEach(id=>$(id)?.addEventListener('input',dirty));
-['compare-before','compare-after'].forEach(id=>$(id)?.addEventListener('change',dirty));
+['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing'].forEach(id=>$(id)?.addEventListener('input',dirty));
 $('photo-files').addEventListener('change',e=>{pendingFiles=[...e.target.files];$('upload-queue').textContent=pendingFiles.length?`${pendingFiles.length} file(s) selected — ${pendingFiles.map(f=>f.name).join(', ')}`:'';});
 function validateImageFile(file){
  const allowed=['image/jpeg','image/png','image/webp','image/avif','image/gif'];
@@ -436,7 +356,8 @@ async function saveProject(){
  if(projects.some(x=>x.slug===newSlug&&x.slug!==p.slug)){toast('Slug này đã được project khác sử dụng.');return;}
  const oldSlug=p.slug; const button=$('save-project');button.disabled=true;button.textContent='SAVING…';
  try{
-  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});p.compareBefore=$('compare-before')?.value||'';p.compareAfter=$('compare-after')?.value||'';
+  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
+  p.status=$('project-status').value||p.status||'published';p.published=p.status==='published';p.archived=p.status==='archived';p.featured=$('project-featured').checked;p.seoTitle=$('seo-title').value.trim();p.seoDescription=$('seo-description').value.trim();p.seoImage=$('seo-image').value||'';if(p.featured)projects.forEach(other=>{if(other!==p)other.featured=false;});
   if(pendingFiles.length){
    const queue=[...pendingFiles];let completed=0;const failures=[];
    $('upload-queue').innerHTML=`<div class="upload-summary">Uploading ${queue.length} original photo(s) — no compression or format conversion.</div><div class="upload-progress"><span id="upload-progress-fill"></span></div><div class="upload-items" id="upload-items"></div>`;
@@ -470,7 +391,7 @@ async function saveProject(){
     if(old) await putFile(`work/${oldSlug}/index.html`,redirect,`Redirect renamed project: ${oldSlug}`,old.sha);
   }
   await saveCatalog(`Update project: ${newTitle}`);
-  selectedSlug=newSlug;renderList();selectProject(newSlug);monitorPagesPublish(`project ${newTitle}`);
+  selectedSlug=newSlug;renderList();selectProject(newSlug);toast('Đã lưu project và cập nhật GitHub. Website sẽ publish sau khi GitHub Pages build xong.');
  }catch(e){console.error(e);toast(`Không lưu được: ${e.message}`);$('save-state').textContent='SAVE FAILED';}
  finally{button.disabled=false;button.textContent='SAVE PROJECT CHANGES ↗';}
 }
@@ -478,90 +399,18 @@ $('project-form').addEventListener('submit',e=>{e.preventDefault();saveProject()
 $('new-project').addEventListener('click',async()=>{
  const title=prompt('Tên project mới:');if(!title)return;
  const slug=slugify(title);if(!slug){toast('Tên project chưa hợp lệ.');return;}if(projects.some(p=>p.slug===slug)){toast('Project slug đã tồn tại.');return;}
- const p={slug,number:String(projects.length+1).padStart(2,'0'),title,subtitle:'NEW COLLECTION',category:'COSPLAY PHOTOGRAPHY',story:'',cover:'',images:[]};
+ const p={slug,number:String(Math.max(0,...projects.map(x=>Number(x.number)||0))+1).padStart(2,'0'),title,subtitle:'NEW COLLECTION',category:'COSPLAY PHOTOGRAPHY',story:'',cover:'',images:[],status:'draft',published:false,archived:false,featured:false,seoTitle:'',seoDescription:'',seoImage:''};
  projects.push(p);selectedSlug=slug;
- try{const template=await getFile('work/_template/index.html');await putFile(`work/${slug}/index.html`,template.text,`Create project page: ${title}`);await saveCatalog(`Create project: ${title}`);renderList();selectProject(slug);monitorPagesPublish(`project ${title}`);}
+ try{const template=await getFile('work/_template/index.html');await putFile(`work/${slug}/index.html`,template.text,`Create project page: ${title}`);await saveCatalog(`Create project: ${title}`);renderList();selectProject(slug);toast('Đã tạo project mới. Hãy thêm ảnh và lưu lại.');}
  catch(e){projects=projects.filter(x=>x.slug!==slug);selectedSlug=null;renderList();toast(`Không tạo được project: ${e.message}`);}
 });
 $('delete-project').addEventListener('click',async()=>{
  const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;
  if(!confirm(`Xóa project "${p.title}" khỏi portfolio? File ảnh sẽ không bị xóa.`))return;
  const oldSlug=p.slug;projects=projects.filter(x=>x.slug!==oldSlug);
- try{await saveCatalog(`Remove project: ${p.title}`);selectedSlug=null;$('project-form').hidden=true;$('empty-state').hidden=false;$('editor-heading').textContent='Choose a project';renderList();monitorPagesPublish(`project ${p.title} khỏi portfolio`);}
+ try{await saveCatalog(`Remove project: ${p.title}`);selectedSlug=null;$('project-form').hidden=true;$('empty-state').hidden=false;$('editor-heading').textContent='Choose a project';renderList();toast('Đã gỡ project khỏi portfolio.');}
  catch(e){toast(`Không xóa được: ${e.message}`);}
 });
-
-// V20 — Image Library: scan repository assets and reuse originals without re-uploading.
-let imageLibraryFiles=[];
-async function loadImageLibrary(force=false){
- const status=$('library-status'), grid=$('library-grid');
- if(!grid)return;
- status.textContent='Đang quét assets/images trong repository…';
- $('refresh-library').disabled=true;
- try{
-  if(force||!imageLibraryFiles.length){
-   const listing=await api(`/contents/assets/images?ref=${encodeURIComponent(branch)}`);
-   imageLibraryFiles=(Array.isArray(listing)?listing:[]).filter(item=>item.type==='file'&&/\.(png|jpe?g|webp|avif|gif)$/i.test(item.name)).map(item=>item.name).sort((a,b)=>a.localeCompare(b));
-  }
-  renderImageLibrary();
-  $('library-count').textContent=`${imageLibraryFiles.length} ORIGINAL FILES`;
-  status.textContent=`Đã tìm thấy ${imageLibraryFiles.length} ảnh trong repository. Ảnh được sử dụng trực tiếp, không upload lại.`;
- }catch(error){status.textContent=`Không tải được Image Library: ${error.message}`;toast(`Image Library: ${error.message}`,8000,'error');}
- finally{$('refresh-library').disabled=false;}
-}
-function renderImageLibrary(){
- const query=($('library-search')?.value||'').trim().toLowerCase();
- const files=imageLibraryFiles.filter(file=>file.toLowerCase().includes(query));
- const grid=$('library-grid');
- if(!files.length){grid.innerHTML='<div class="library-empty">Không tìm thấy ảnh phù hợp.</div>';return;}
- const active=projects.find(p=>p.slug===selectedSlug);
- grid.innerHTML=files.map(file=>{
-  const used=!!active?.images?.includes(file);
-  return `<article class="library-card"><img loading="lazy" decoding="async" src="assets/images/${encodeURIComponent(file)}" alt="" onerror="this.style.opacity='.2'"><span class="library-name">${esc(file)}</span><button type="button" class="btn ${used?'':'primary'}" data-library-add="${esc(file)}" ${!active||used?'disabled':''}>${used?'ALREADY IN PROJECT':active?'ADD TO PROJECT +':'SELECT A PROJECT'}</button></article>`;
- }).join('');
- grid.querySelectorAll('[data-library-add]').forEach(button=>button.addEventListener('click',()=>{
-  const p=projects.find(item=>item.slug===selectedSlug);if(!p){toast('Hãy chọn project trước.');return;}
-  const file=button.dataset.libraryAdd;if(p.images.includes(file))return;
-  p.images.push(file);if(!p.cover)p.cover=file;
-  renderPhotos();renderImageLibrary();dirty();toast(`Đã thêm ${file} vào collection. Nhấn Save Project Changes để xuất bản.`);
- }));
-}
-$('open-library')?.addEventListener('click',()=>{
- const panel=$('image-library-panel');panel.hidden=!panel.hidden;
- if(!panel.hidden){panel.scrollIntoView({behavior:'smooth',block:'start'});if(!imageLibraryFiles.length)loadImageLibrary();}
-});
-$('refresh-library')?.addEventListener('click',()=>loadImageLibrary(true));
-$('library-search')?.addEventListener('input',renderImageLibrary);
-
-// V20 — Draft preview. Drafts are stored only in this browser tab's sessionStorage.
-function buildDraftSnapshot(){
- const settings=JSON.parse(JSON.stringify(siteSettings||{}));
- const read=(id)=>$(id)?.value?.trim()??'';
- settings.heroImage=read('hero-image-select')||settings.heroImage;
- settings.about={...(settings.about||{}),sectionLabel:read('about-section-label'),eyebrow:read('about-eyebrow'),titleLine1:read('about-title-line1'),titleLine2:read('about-title-line2'),lead:read('about-lead'),body:read('about-body'),caption:read('about-caption'),signature:read('about-signature'),signatureSub:read('about-signature-sub'),image:read('about-image-select')||settings.about?.image};
- settings.tools={...(settings.tools||{}),sectionLabel:read('tools-section-label'),kicker:read('tools-kicker'),titleLine1:read('tools-title-line1'),titleLine2:read('tools-title-line2'),rows:Array.from({length:4},(_,i)=>({label:read(`tools-row${i+1}-label`),value:read(`tools-row${i+1}-value`)}))};
- settings.portfolio={...(settings.portfolio||{}),titleLine1:read('portfolio-title-line1'),titleLine2:read('portfolio-title-line2'),description:read('portfolio-description')};
- settings.contact={...(settings.contact||{}),heading:read('contact-heading'),tiktok:read('contact-tiktok'),facebook:read('contact-facebook'),website:read('contact-website')};
- const oldApproach=settings.approach||{};
- settings.approach={...oldApproach,sectionLabel:read('approach-section-label'),kicker:read('approach-section-kicker'),eyebrow:read('approach-eyebrow'),titleLine1:read('approach-title-line1'),titleLine2:read('approach-title-line2'),description:read('approach-description'),cards:Array.from({length:3},(_,i)=>({label:read(`approach-card${i+1}-label`),title:read(`approach-card${i+1}-title`),description:read(`approach-card${i+1}-description`),image:$(`approach-card${i+1}-image`)?.value||oldApproach.cards?.[i]?.image||''})),filmstrip:[...($('filmstrip-image-choices')?.querySelectorAll('input:checked')||[])].map(el=>el.value)};
- const draftProjects=JSON.parse(JSON.stringify(projects));
- const p=draftProjects.find(item=>item.slug===selectedSlug);
- if(p){p.title=read('title')||p.title;p.subtitle=read('subtitle');p.category=read('category');p.story=read('story');['concept','location','camera','lens','lighting','editing'].forEach(key=>p[key]=read(key));p.compareBefore=read('compare-before');p.compareAfter=read('compare-after');}
- return {siteSettings:settings,projects:draftProjects,createdAt:new Date().toISOString()};
-}
-function openDraftPreview(projectMode=false){
- const snapshot=buildDraftSnapshot();
- sessionStorage.setItem('raguna-draft-preview',JSON.stringify(snapshot));
- if(projectMode&&selectedSlug){window.open(`work/${encodeURIComponent(selectedSlug)}/?draftPreview=1`,'_blank');}
- else window.open('./?draftPreview=1#work','_blank');
- if(pendingFiles.length)toast('Lưu ý: ảnh mới đang nằm trong hàng chờ upload sẽ chưa xuất hiện trong Preview. Hãy upload và lưu project trước để xem các ảnh đó.',9000,'info');
-}
-$('preview-home')?.addEventListener('click',()=>openDraftPreview(false));
-$('preview-project')?.addEventListener('click',()=>{
- if(!selectedSlug){toast('Hãy chọn một project trước.');return;}
- openDraftPreview(true);
-});
-
 $('disconnect').addEventListener('click',()=>{sessionStorage.removeItem('raguna-gh-token');sessionStorage.removeItem('raguna-gh-owner');sessionStorage.removeItem('raguna-gh-repo');location.reload();});
 $('connect').addEventListener('click',async()=>{
  owner=$('owner').value.trim();repo=$('repo').value.trim();token=$('token').value.trim();

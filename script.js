@@ -1,10 +1,7 @@
 // Homepage hero cover is managed from Studio Manager.
 const heroCover = window.RAGUNA_SITE_SETTINGS?.heroImage;
 if (heroCover) {
-  const hero = document.querySelector('.hero');
-  hero?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
-  const hp=window.RAGUNA_SITE_SETTINGS?.heroPosition||{x:50,y:38};
-  hero?.style.setProperty('--hero-position', `${Number(hp.x??50)}% ${Number(hp.y??38)}%`);
+  document.querySelector('.hero')?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
 }
 
 // Portfolio heading and introduction are managed from Studio Manager.
@@ -28,7 +25,6 @@ if (aboutSettings) {
   const setText = (selector, value) => { const el = about?.querySelector(selector); if (el && typeof value === 'string') el.textContent = value; };
   const image = about?.querySelector('.about-visual img');
   if (image && aboutSettings.image) image.src = `assets/images/${encodeURIComponent(aboutSettings.image)}`;
-  if (image) { const ap=aboutSettings.imagePosition||{x:50,y:35}; image.style.objectPosition=`${Number(ap.x??50)}% ${Number(ap.y??35)}%`; }
   setText('.section-top span:first-child', aboutSettings.sectionLabel);
   setText('.about-visual > span', aboutSettings.caption);
   setText('.about-copy .eyebrow', aboutSettings.eyebrow);
@@ -123,7 +119,8 @@ menuButton?.addEventListener('click', () => { const open = nav.classList.toggle(
 nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { nav.classList.remove('open'); menuButton?.setAttribute('aria-expanded', 'false'); }));
 
 const projectGrid = document.getElementById('project-grid');
-const projectData = Array.isArray(window.RAGUNA_PROJECTS) ? window.RAGUNA_PROJECTS : [];
+const allProjectData = Array.isArray(window.RAGUNA_PROJECTS) ? window.RAGUNA_PROJECTS : [];
+const projectData = allProjectData.filter(p => p && p.status !== 'draft' && p.status !== 'archived' && p.published !== false && p.archived !== true).sort((a,b) => Number(!!b.featured)-Number(!!a.featured));
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if (projectGrid && projectData.length) {
   const filterRoot = document.getElementById('project-filters');
