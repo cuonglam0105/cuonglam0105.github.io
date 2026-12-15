@@ -1,39 +1,103 @@
-/* RAGUNA V24 — Cinematic navigation transitions. No image files are modified. */
+/* RAGUNA V25.2 — Browser Back / Forward transition recovery.
+   Fixes the cinematic transition overlay being restored in its "leaving" state
+   when the browser returns to a page from the back-forward cache (bfcache).
+*/
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) return;
   const KEY = 'raguna:v24:page-transition';
-  const layer = document.createElement('div');
-  layer.className = 'raguna-transition-layer';
-  layer.setAttribute('aria-hidden', 'true');
-  layer.innerHTML = '<img class="raguna-transition-layer__image" alt=""><div class="raguna-transition-layer__veil"></div><div class="raguna-transition-layer__brand"><span></span>RAGUNA® &nbsp; / &nbsp; PHOTOGRAPHY</div><div class="raguna-transition-layer__progress"></div>';
-  document.addEventListener('DOMContentLoaded', () => {
-    document.body.appendChild(layer);
+  const SELECTOR = '.raguna-transition-layer';
+  let layer = null;
+  let navigationTimer = null;
+  let initialized = false;
+
+  const clearTransition = () => {
+    if (navigationTimer !== null) {
+      window.clearTimeout(navigationTimer);
+      navigationTimer = null;
+    }
+    document.body?.classList.remove('raguna-page-entering');
+    const currentLayer = document.querySelector(SELECTOR);
+    if (currentLayer) {
+      currentLayer.classList.remove('is-active', 'is-entering', 'is-leaving');
+      const image = currentLayer.querySelector('img');
+      if (image) image.removeAttribute('src');
+    }
+  };
+
+  const initialize = () => {
+    if (initialized || !document.body) return;
+    initialized = true;
+    if (reduceMotion) return;
+
+    layer = document.querySelector(SELECTOR);
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.className = 'raguna-transition-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      layer.innerHTML = '<img class="raguna-transition-layer__image" alt=""><div class="raguna-transition-layer__veil"></div><div class="raguna-transition-layer__brand"><span></span>RAGUNA® &nbsp; / &nbsp; PHOTOGRAPHY</div><div class="raguna-transition-layer__progress"></div>';
+      document.body.appendChild(layer);
+    }
+
     const image = layer.querySelector('img');
     let entering = null;
-    try { entering = JSON.parse(sessionStorage.getItem(KEY) || 'null'); sessionStorage.removeItem(KEY); } catch (_) {}
+    try {
+      entering = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      sessionStorage.removeItem(KEY);
+    } catch (_) {}
+
     if (entering && Date.now() - entering.time < 10000) {
-      if (entering.image) image.src = entering.image;
+      if (entering.image && image) image.src = entering.image;
       layer.classList.add('is-active', 'is-entering');
       document.body.classList.add('raguna-page-entering');
-      window.setTimeout(() => { layer.classList.remove('is-active', 'is-entering'); document.body.classList.remove('raguna-page-entering'); }, 900);
+      navigationTimer = window.setTimeout(clearTransition, 900);
     }
+
     document.addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const anchor = event.target.closest('a[href]');
-      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
-      const url = new URL(anchor.href, location.href);
-      if (url.origin !== location.origin || url.pathname === location.pathname && url.hash) return;
-      if (!/^https?:$/.test(url.protocol) || url.href === location.href) return;
-      // Keep normal same-page and external navigation behavior intact.
-      if (url.pathname === location.pathname && !url.hash) return;
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-transition')) return;
+      let url;
+      try { url = new URL(anchor.href, location.href); } catch (_) { return; }
+      if (url.origin !== location.origin || !/^https?:$/.test(url.protocol)) return;
+      if (url.pathname === location.pathname || url.href === location.href) return;
+
       const cardImage = anchor.querySelector('img') || anchor.closest('.project, .more-work-card')?.querySelector('img');
       const imageSrc = cardImage?.currentSrc || cardImage?.src || '';
       try { sessionStorage.setItem(KEY, JSON.stringify({ image: imageSrc, time: Date.now() })); } catch (_) {}
       event.preventDefault();
-      if (imageSrc) image.src = imageSrc;
+      if (imageSrc && image) image.src = imageSrc;
       layer.classList.add('is-active', 'is-leaving');
-      window.setTimeout(() => { location.href = url.href; }, 500);
+      navigationTimer = window.setTimeout(() => { location.href = url.href; }, 500);
     }, true);
+  };
+
+  // Normal first load.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, { once: true });
+  } else {
+    initialize();
+  }
+
+  // Critical: DOMContentLoaded does not fire again when a bfcache page is restored.
+  // pageshow fires with persisted=true and lets us clear the stale transition veil.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) clearTransition();
+    // Also recover from interrupted navigation / stale cached state on ordinary restores.
+    if (!initialized) initialize();
+  });
+
+  // If this document is cached while a transition is in progress, stop its pending timer.
+  window.addEventListener('pagehide', () => {
+    if (navigationTimer !== null) {
+      window.clearTimeout(navigationTimer);
+      navigationTimer = null;
+    }
+  });
+
+  // A tab becoming visible after suspension should never retain a stale transition veil.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && layer && layer.classList.contains('is-leaving')) {
+      clearTransition();
+    }
   });
 })();
