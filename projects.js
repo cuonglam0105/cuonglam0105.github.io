@@ -32,8 +32,20 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-02.webp",
     "images": [
       "photo-02.webp",
-      "photo-10.webp"
-    ]
+      "photo-10.webp",
+      "1797325391933-1-1e502846-9ae45e4f-818f-4c78-a8f2-724739b2af9e-masked.png",
+      "1797325395392-2-798073c3-a3d6fe60-1d47-4862-9ff7-70ce98b702b6-masked.png",
+      "1797325399412-3-4676db85-319bca10-39ff-4766-a220-eb5e8f441a2b-masked.png",
+      "1797325403672-4-5d14857b-474126c1-6ceb-4075-a293-c8781f3c0743-masked.png"
+    ],
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "compareBefore": "",
+    "compareAfter": ""
   },
   {
     "slug": "after-dark",
