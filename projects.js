@@ -2,7 +2,7 @@ window.RAGUNA_PROJECTS = [
   {
     "slug": "blossom-in-light",
     "number": "01",
-    "title": "Blossom in Light",
+    "title": "Cyrene",
     "subtitle": "A DREAM IN PINK",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A soft fantasy portrait shaped by delicate pink tones, luminous details and a dreamy atmosphere.",
