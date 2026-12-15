@@ -1,8 +1,26 @@
 window.RAGUNA_SITE_SETTINGS = {
   "heroImage": "photo-03.webp",
+  "about": {
+    "image": "photo-06.webp",
+    "sectionLabel": "03 / WHO AM I",
+    "eyebrow": "// A PERSONAL POINT OF VIEW",
+    "titleLine1": "Seeing the",
+    "titleLine2": "unseen.",
+    "lead": "I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",
+    "body": "My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.",
+    "caption": "BEHIND THE LENS / VIETNAM",
+    "signature": "RAGUNA",
+    "signatureSub": "PHOTOGRAPHY"
+  },
+  "contact": {
+    "heading": "MORE WAYS TO CONNECT",
+    "tiktok": "https://www.tiktok.com/@ragunaofficalchannel",
+    "facebook": "https://www.facebook.com/cuong.lam.473846/",
+    "website": "https://cuonglam0105.github.io/"
+  },
   "portfolio": {
-    "titleLine1": "Selected",
-    "titleLine2": "frames.",
+    "titleLine1": "Highlight",
+    "titleLine2": "photos",
     "description": "A collection of characters, colors and fleeting moments — captured with a cinematic eye."
   },
   "approach": {
@@ -13,17 +31,32 @@ window.RAGUNA_SITE_SETTINGS = {
     "titleLine2": "A world to feel.",
     "description": "I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",
     "cards": [
-      {"label":"01 / LIGHT","title":"Shape the light.","description":"Finding the balance between highlights, shadows and atmosphere.","image":"photo-03.webp"},
-      {"label":"02 / CHARACTER","title":"Honor the character.","description":"Keeping the details, expression and personality in focus.","image":"photo-02.webp"},
-      {"label":"03 / EMOTION","title":"Keep the feeling.","description":"Turning a passing moment into an image worth returning to.","image":"photo-04.webp"}
+      {
+        "label": "01 / LIGHT",
+        "title": "Shape the light.",
+        "description": "Finding the balance between highlights, shadows and atmosphere.",
+        "image": "photo-03.webp"
+      },
+      {
+        "label": "02 / CHARACTER",
+        "title": "Honor the character.",
+        "description": "Keeping the details, expression and personality in focus.",
+        "image": "photo-02.webp"
+      },
+      {
+        "label": "03 / EMOTION",
+        "title": "Keep the feeling.",
+        "description": "Turning a passing moment into an image worth returning to.",
+        "image": "photo-04.webp"
+      }
     ],
-    "filmstrip": ["photo-01.webp", "photo-05.webp", "photo-08.webp", "photo-11.webp", "photo-03.webp"]
-  },
-  "contact": {
-    "heading": "MORE WAYS TO CONNECT",
-    "tiktok": "https://www.tiktok.com/@ragunaofficalchannel",
-    "facebook": "https://www.facebook.com/cuong.lam.473846/",
-    "website": "https://cuonglam0105.github.io/"
+    "filmstrip": [
+      "photo-01.webp",
+      "photo-05.webp",
+      "photo-08.webp",
+      "photo-11.webp",
+      "photo-03.webp"
+    ]
   },
   "tools": {
     "sectionLabel": "04 / TOOLS & PROCESS",
