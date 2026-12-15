@@ -1,18 +1,15 @@
 window.RAGUNA_PROJECTS = [
   {
-    "slug": "cyrene",
+    "slug": "blossom-in-light",
     "number": "01",
-    "title": "Cyrene",
-    "subtitle": "Cyrene",
+    "title": "Blossom in Light",
+    "subtitle": "A DREAM IN PINK",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A soft fantasy portrait shaped by delicate pink tones, luminous details and a dreamy atmosphere.",
-    "cover": "photo-09.webp",
+    "cover": "photo-01.webp",
     "images": [
       "photo-01.webp",
-      "photo-09.webp",
-      "1797310886904-1-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
-      "1797310890584-2-9c3a2a43-19f7-4b92-a9c2-7f84d4410a49-masked.png",
-      "1797310894284-3-41083682-6630-47d7-86bb-00a9050f3e39-masked.png"
+      "photo-09.webp"
     ]
   },
   {
@@ -50,24 +47,19 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-04.webp",
     "images": [
       "photo-04.webp",
-      "photo-11.webp",
-      "1797311704869-1-a5026e3e-68a6-43e4-989c-c8abf49403fc-masked.png",
-      "1797311707902-2-b02516a6-7482-494a-a373-e0f4038302ad-masked.png"
+      "photo-11.webp"
     ]
   },
   {
-    "slug": "ada-resident-evil",
+    "slug": "crimson-veil",
     "number": "05",
-    "title": "Ada - Resident Evil",
-    "subtitle": "Ada - Resident Evil",
+    "title": "Crimson Veil",
+    "subtitle": "DARK EDITORIAL",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A dramatic portrait built around deep crimson tones, intricate textures and a mysterious mood.",
     "cover": "photo-05.webp",
     "images": [
-      "photo-05.webp",
-      "1797311350157-1-76f90570-dd38-4f12-9c15-5fb48d68c8f5-masked.png",
-      "1797311353936-2-6802a358-82a3-46f0-baa9-152e91009bd4-masked.png",
-      "1797311357136-3-99baee52-1bb2-4649-b97d-70c60e3a1b97-masked.png"
+      "photo-05.webp"
     ]
   },
   {

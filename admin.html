@@ -27,6 +27,19 @@
 
   <section id="manager" hidden>
     <div class="status-row"><span id="connection-status">CONNECTED</span><button id="disconnect" class="text-btn">DISCONNECT</button></div>
+    <section class="panel hero-settings-panel">
+      <div class="panel-head"><div><p class="eyebrow">02 / HOMEPAGE HERO</p><h2>Hero cover image</h2><p class="muted">Chọn ảnh nền lớn phía sau dòng chữ “IMAGINE. CAPTURE. FEEL.” trên homepage.</p></div><span class="save-state" id="hero-save-state">CURRENT COVER</span></div>
+      <div class="hero-settings-grid">
+        <div class="hero-preview" id="hero-preview"><span>HOMEPAGE PREVIEW</span></div>
+        <div class="hero-settings-controls">
+          <label>Chọn ảnh từ các project hiện có<select id="hero-image-select"><option value="">Loading images…</option></select></label>
+          <label class="file-picker hero-upload">UPLOAD ẢNH BÌA MỚI<input id="hero-image-upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+          <p class="hint">Ảnh sẽ được dùng làm background cover, không ảnh hưởng ảnh đại diện của các project. Khuyến nghị ảnh ngang, độ phân giải từ 1600px trở lên.</p>
+          <button id="save-hero" class="btn primary">SAVE HOMEPAGE COVER ↗</button>
+          <div id="hero-upload-status" class="upload-queue"></div>
+        </div>
+      </div>
+    </section>
     <div class="manager-grid">
       <aside class="panel project-list-panel"><div class="panel-head"><div><p class="eyebrow">02 / PROJECTS</p><h2>Collections</h2></div><button id="new-project" class="btn small">+ NEW</button></div><div id="project-list" class="project-list"></div></aside>
       <section class="panel editor-panel">

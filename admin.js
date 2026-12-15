@@ -1,7 +1,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const API = 'https://api.github.com';
-let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[];
+let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, pendingFiles=[], siteSettings={heroImage:'photo-03.webp'}, pendingHeroFile=null;
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
@@ -34,6 +34,64 @@ async function saveCatalog(message='Update portfolio projects'){
   const text='window.RAGUNA_PROJECTS = '+JSON.stringify(projects,null,2)+';\n';
   await putFile('projects.js',text,message,f.sha);
 }
+async function loadSiteSettings(){
+  try{
+    const f=await getFile('site-settings.js');
+    const match=f.text.match(/window\.RAGUNA_SITE_SETTINGS\s*=\s*([\s\S]*?)\s*;?\s*$/);
+    if(match) siteSettings={...siteSettings,...(new Function(`return (${match[1]})`))()};
+  }catch(e){ if(!String(e.message).includes('Not Found')) throw e; }
+  renderHeroSettings();
+}
+async function saveSiteSettings(){
+  let sha;
+  try{sha=(await getFile('site-settings.js')).sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}
+  const content='window.RAGUNA_SITE_SETTINGS = '+JSON.stringify(siteSettings,null,2)+';\n';
+  await putFile('site-settings.js',content,'Update homepage hero cover',sha);
+}
+function allAvailableImages(){
+  return [...new Set(projects.flatMap(p=>p.images||[]))].sort((a,b)=>a.localeCompare(b));
+}
+function setHeroPreview(file){
+  const preview=$('hero-preview');
+  preview.style.backgroundImage=file?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("assets/images/${encodeURIComponent(file)}")`:'none';
+}
+function renderHeroSettings(){
+  const select=$('hero-image-select'); if(!select)return;
+  const images=allAvailableImages();
+  if(siteSettings.heroImage&&!images.includes(siteSettings.heroImage)) images.unshift(siteSettings.heroImage);
+  select.innerHTML=images.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('') || '<option value="">No project images yet</option>';
+  if(siteSettings.heroImage) select.value=siteSettings.heroImage;
+  setHeroPreview(siteSettings.heroImage);
+  $('hero-save-state').textContent='CURRENT COVER';
+}
+$('hero-image-select').addEventListener('change',()=>{pendingHeroFile=null;$('hero-image-upload').value='';setHeroPreview($('hero-image-select').value);$('hero-save-state').textContent='UNSAVED CHANGES';});
+$('hero-image-upload').addEventListener('change',e=>{
+  pendingHeroFile=e.target.files?.[0]||null;
+  if(!pendingHeroFile)return;
+  if(!/^image\/(jpeg|png|webp|avif)$/.test(pendingHeroFile.type)){toast('Định dạng ảnh không hỗ trợ.');pendingHeroFile=null;return;}
+  if(pendingHeroFile.size>15*1024*1024){toast('Ảnh lớn hơn 15 MB. Hãy resize ảnh trước khi upload.');pendingHeroFile=null;return;}
+  const url=URL.createObjectURL(pendingHeroFile);
+  $('hero-preview').style.backgroundImage=`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${url}")`;
+  $('hero-upload-status').textContent=`Selected: ${pendingHeroFile.name}`;
+  $('hero-save-state').textContent='UNSAVED CHANGES';
+});
+$('save-hero').addEventListener('click',async()=>{
+  const button=$('save-hero');button.disabled=true;button.textContent='SAVING…';
+  try{
+    let filename=$('hero-image-select').value;
+    if(pendingHeroFile){
+      $('hero-upload-status').textContent='Uploading homepage cover…';
+      filename=await uploadPhoto(pendingHeroFile,Math.floor(Math.random()*100000));
+    }
+    if(!filename)throw new Error('Hãy chọn hoặc upload một ảnh bìa.');
+    siteSettings.heroImage=filename;
+    await saveSiteSettings();
+    pendingHeroFile=null;$('hero-image-upload').value='';$('hero-upload-status').textContent='';
+    renderHeroSettings();
+    toast('Đã cập nhật ảnh bìa homepage. GitHub Pages sẽ publish sau khi build xong.');
+  }catch(e){console.error(e);toast(`Không cập nhật được ảnh bìa: ${e.message}`);$('hero-save-state').textContent='SAVE FAILED';}
+  finally{button.disabled=false;button.textContent='SAVE HOMEPAGE COVER ↗';}
+});
 function slugify(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderList(){
@@ -120,14 +178,14 @@ $('connect').addEventListener('click',async()=>{
  owner=$('owner').value.trim();repo=$('repo').value.trim();token=$('token').value.trim();
  if(!owner||!repo||!token){toast('Điền đủ username, repository và token.');return;}
  $('connect').disabled=true;$('connect').textContent='CONNECTING…';
- try{const r=await api(`/repos/${owner}/${repo}`);branch=r.default_branch||'main';await loadProjects();sessionStorage.setItem('raguna-gh-token',token);sessionStorage.setItem('raguna-gh-owner',owner);sessionStorage.setItem('raguna-gh-repo',repo);$('auth-panel').hidden=true;$('manager').hidden=false;$('connection-status').textContent=`CONNECTED · ${owner}/${repo} · ${branch}`;renderList();if(projects[0])selectProject(projects[0].slug);toast(`Đã kết nối ${projects.length} project.`);}
+ try{const r=await api(`/repos/${owner}/${repo}`);branch=r.default_branch||'main';await loadProjects();await loadSiteSettings();sessionStorage.setItem('raguna-gh-token',token);sessionStorage.setItem('raguna-gh-owner',owner);sessionStorage.setItem('raguna-gh-repo',repo);$('auth-panel').hidden=true;$('manager').hidden=false;$('connection-status').textContent=`CONNECTED · ${owner}/${repo} · ${branch}`;renderList();if(projects[0])selectProject(projects[0].slug);toast(`Đã kết nối ${projects.length} project.`);}
  catch(e){toast(`Kết nối thất bại: ${e.message}`);}
  finally{$('connect').disabled=false;$('connect').textContent='CONNECT REPOSITORY ↗';}
 });
 (async()=>{
  const saved=sessionStorage.getItem('raguna-gh-token');if(!saved)return;
  token=saved;owner=sessionStorage.getItem('raguna-gh-owner')||'cuonglam0105';repo=sessionStorage.getItem('raguna-gh-repo')||'cuonglam0105.github.io';$('owner').value=owner;$('repo').value=repo;$('token').value=token;
- try{const r=await api(`/repos/${owner}/${repo}`);branch=r.default_branch||'main';await loadProjects();$('auth-panel').hidden=true;$('manager').hidden=false;$('connection-status').textContent=`CONNECTED · ${owner}/${repo} · ${branch}`;renderList();if(projects[0])selectProject(projects[0].slug);}
+ try{const r=await api(`/repos/${owner}/${repo}`);branch=r.default_branch||'main';await loadProjects();await loadSiteSettings();$('auth-panel').hidden=true;$('manager').hidden=false;$('connection-status').textContent=`CONNECTED · ${owner}/${repo} · ${branch}`;renderList();if(projects[0])selectProject(projects[0].slug);}
  catch(e){sessionStorage.clear();toast('Phiên kết nối hết hạn hoặc token không hợp lệ. Hãy kết nối lại.');}
 })();
 })();

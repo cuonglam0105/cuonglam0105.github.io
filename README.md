@@ -58,3 +58,8 @@ Open `https://cuonglam0105.github.io/admin.html` to manage the portfolio.
 Security: the token is kept only in the browser's `sessionStorage` for the current tab session. It is not embedded in site files or committed to GitHub. Disconnect or close the browser session to clear it. Use a fine-grained token scoped only to this repository, and revoke it from GitHub if it is no longer needed.
 
 Limits: uploads are limited to 15 MB per image. Supported formats: JPG, PNG, WebP and AVIF. Images are associated with a project through its `images` list; removing a photo from a collection does not delete the underlying file. Renaming a project creates its new detail-page route and leaves a redirect at the previous route. Deleting a project removes it from the catalog but does not delete its photos or old page files.
+
+
+## Homepage hero cover management
+
+Open `admin.html`, connect the GitHub repository, then use the **Homepage Hero** panel to select an image already used in a project or upload a new image. Click **Save Homepage Cover**. The selected filename is stored in `site-settings.js`, and the homepage applies it as the hero background automatically.

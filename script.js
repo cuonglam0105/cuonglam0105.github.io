@@ -1,3 +1,9 @@
+// Homepage hero cover is managed from Studio Manager.
+const heroCover = window.RAGUNA_SITE_SETTINGS?.heroImage;
+if (heroCover) {
+  document.querySelector('.hero')?.style.setProperty('--hero-image', `url("assets/images/${encodeURIComponent(heroCover)}")`);
+}
+
 // Shared interactions for RAGUNA Photography.
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.topbar nav');
