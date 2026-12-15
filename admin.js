@@ -265,12 +265,26 @@ function selectProject(slug){
  $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||'';
  pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); $('save-state').textContent='LOADED';
 }
+function moveProjectPhoto(from,to){
+ const p=projects.find(x=>x.slug===selectedSlug);if(!p||from===to||from<0||to<0||from>=p.images.length||to>=p.images.length)return;
+ const [photo]=p.images.splice(from,1);p.images.splice(to,0,photo);renderPhotos();dirty();
+}
 function renderPhotos(){
  const p=projects.find(x=>x.slug===selectedSlug); if(!p)return;
  $('photo-count').textContent=`(${p.images.length})`;
- $('photo-grid').innerHTML=p.images.map((file,i)=>`<div class="photo-card ${p.cover===file?'is-cover':''}"><img src="assets/images/${encodeURIComponent(file)}" alt=""><span class="cover-badge" ${p.cover===file?'':'hidden'}>COVER</span><div class="photo-controls"><span class="filename" title="${esc(file)}">${esc(file)}</span><label class="cover-choice"><input type="radio" name="cover" value="${esc(file)}" ${p.cover===file?'checked':''}> Homepage cover</label><button type="button" class="remove-photo" data-remove="${esc(file)}">REMOVE FROM PROJECT ×</button></div></div>`).join('');
- $('photo-grid').querySelectorAll('input[name=cover]').forEach(r=>r.addEventListener('change',()=>{p.cover=r.value;renderPhotos();dirty();}));
- $('photo-grid').querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
+ $('photo-grid').innerHTML=p.images.map((file,i)=>`<div class="photo-card ${p.cover===file?'is-cover':''}" draggable="true" data-photo-index="${i}" aria-label="${esc(file)}, vị trí ${i+1}"><span class="photo-order">${String(i+1).padStart(2,'0')}</span><button type="button" class="drag-handle" aria-label="Kéo để sắp xếp ${esc(file)}" title="Kéo để đổi vị trí">⠿</button><img src="assets/images/${encodeURIComponent(file)}" alt=""><span class="cover-badge" ${p.cover===file?'':'hidden'}>COVER</span><div class="photo-controls"><span class="filename" title="${esc(file)}">${esc(file)}</span><div class="photo-reorder"><button type="button" data-move-up="${i}" ${i===0?'disabled':''} aria-label="Move ${esc(file)} earlier">↑</button><button type="button" data-move-down="${i}" ${i===p.images.length-1?'disabled':''} aria-label="Move ${esc(file)} later">↓</button><span>DRAG TO REORDER</span></div><label class="cover-choice"><input type="radio" name="cover" value="${esc(file)}" ${p.cover===file?'checked':''}> Homepage cover</label><button type="button" class="remove-photo" data-remove="${esc(file)}">REMOVE FROM PROJECT ×</button></div></div>`).join('');
+ const grid=$('photo-grid');let draggedIndex=null;
+ grid.querySelectorAll('.photo-card').forEach(card=>{
+  card.addEventListener('dragstart',e=>{draggedIndex=Number(card.dataset.photoIndex);card.classList.add('is-dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',String(draggedIndex));});
+  card.addEventListener('dragend',()=>{draggedIndex=null;grid.querySelectorAll('.photo-card').forEach(c=>c.classList.remove('is-dragging','drop-before','drop-after'));});
+  card.addEventListener('dragover',e=>{e.preventDefault();if(draggedIndex===null)return;const rect=card.getBoundingClientRect();const after=e.clientX>rect.left+rect.width/2;card.classList.toggle('drop-after',after);card.classList.toggle('drop-before',!after);e.dataTransfer.dropEffect='move';});
+  card.addEventListener('dragleave',()=>card.classList.remove('drop-before','drop-after'));
+  card.addEventListener('drop',e=>{e.preventDefault();const from=draggedIndex;if(from===null)return;const rect=card.getBoundingClientRect();let to=Number(card.dataset.photoIndex);if(e.clientX>rect.left+rect.width/2)to+=1;if(from<to)to-=1;to=Math.max(0,Math.min(p.images.length-1,to));moveProjectPhoto(from,to);});
+ });
+ grid.querySelectorAll('[data-move-up]').forEach(b=>b.addEventListener('click',()=>moveProjectPhoto(Number(b.dataset.moveUp),Number(b.dataset.moveUp)-1)));
+ grid.querySelectorAll('[data-move-down]').forEach(b=>b.addEventListener('click',()=>moveProjectPhoto(Number(b.dataset.moveDown),Number(b.dataset.moveDown)+1)));
+ grid.querySelectorAll('input[name=cover]').forEach(r=>r.addEventListener('change',()=>{p.cover=r.value;renderPhotos();dirty();}));
+ grid.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
 }
 function dirty(){$('save-state').textContent='UNSAVED CHANGES';}
 ['title','slug','subtitle','category','story'].forEach(id=>$(id).addEventListener('input',dirty));

@@ -18,3 +18,8 @@ The homepage contact area now presents TikTok, Facebook, and Website as three cl
 
 ## V15 — Approach cards & filmstrip manager
 Studio Manager now includes an **Approach & Slideshow** panel. It lets you edit the section labels, eyebrow, two-line headline and description; customize the label, title, description and image for each of the three approach cards; and select multiple existing project photos for the continuously scrolling horizontal filmstrip. Save writes these settings to `site-settings.js`, preserving the current GitHub-based workflow.
+
+
+## V16 — Project photo ordering
+
+The Studio Manager collection supports drag-and-drop photo ordering. Drag a photo card left or right to set its position, or use the up/down arrow buttons as an accessible alternative. The order is stored in the project `images` array when **Save Project Changes** is clicked and is reflected in the project detail gallery. The selected cover remains the top hero image and is excluded from the additional gallery.
