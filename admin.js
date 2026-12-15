@@ -123,20 +123,19 @@ function cropPosition(kind){
   return {x:clampCrop(siteSettings.about?.imagePosition?.x??50),y:clampCrop(siteSettings.about?.imagePosition?.y??35)};
 }
 function applyCropPreview(kind){
-  const isHero=kind==='hero', el=$(isHero?'hero-preview':'about-preview'), pos=cropPosition(kind);
-  if(!el)return;
-  el.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;
-  el.style.backgroundSize='cover, cover';
+  const isHero=kind==='hero', frame=$(isHero?'hero-preview':'about-preview'), image=$(isHero?'hero-preview-image':'about-preview-image'), pos=cropPosition(kind);
+  if(!frame||!image)return;
+  image.style.objectPosition=`${pos.x}% ${pos.y}%`;
   const prefix=isHero?'hero':'about';
-  [`x`,`y`].forEach(axis=>{const slider=$(`${prefix}-position-${axis}`),out=$(`${prefix}-position-${axis}-value`);if(slider)slider.value=pos[axis];if(out)out.textContent=`${pos[axis]}%`;});
+  ['x','y'].forEach(axis=>{const slider=$(`${prefix}-position-${axis}`),out=$(`${prefix}-position-${axis}-value`);if(slider)slider.value=pos[axis];if(out)out.textContent=`${pos[axis]}%`;});
 }
-function setHeroPreview(file,localUrl=null){
-  const preview=$('hero-preview'),pos=cropPosition('hero');
-  const src=localUrl|| (file?`assets/images/${encodeURIComponent(file)}`:null);
-  preview.style.backgroundImage=src?`linear-gradient(90deg,rgba(16,16,15,.35),rgba(16,16,15,.08)),url("${src}")`:'none';
-  preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';
-  applyCropPreview('hero');
+function setCropPreviewImage(kind,file,localUrl=null){
+  const isHero=kind==='hero', image=$(isHero?'hero-preview-image':'about-preview-image');
+  const src=localUrl||(file?`assets/images/${encodeURIComponent(file)}`:'');
+  if(image){image.src=src;image.alt=isHero?'Homepage hero cover preview':'Who am I portrait preview';}
+  applyCropPreview(kind);
 }
+function setHeroPreview(file,localUrl=null){setCropPreviewImage('hero',file,localUrl);}
 function renderHeroSettings(){
   const select=$('hero-image-select'); if(!select)return;
   const images=allAvailableImages();
@@ -178,11 +177,7 @@ $('save-hero').addEventListener('click',async()=>{
 function aboutDefaults(){
  return {image:'photo-06.webp',imagePosition:{x:50,y:35},sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
 }
-function aboutImagePreview(file,localUrl=null){
- const preview=$('about-preview'),pos=cropPosition('about'),src=localUrl||(file?`assets/images/${encodeURIComponent(file)}`:null);
- preview.style.backgroundImage=src?`linear-gradient(0deg,rgba(16,16,15,.25),transparent),url("${src}")`:'none';
- preview.style.backgroundPosition=`center, ${pos.x}% ${pos.y}%`;preview.style.backgroundSize='cover, cover';applyCropPreview('about');
-}
+function aboutImagePreview(file,localUrl=null){setCropPreviewImage('about',file,localUrl);}
 function renderAboutSettings(){
  const a={...aboutDefaults(),...(siteSettings.about||{})};
  const images=allAvailableImages(); if(a.image&&!images.includes(a.image))images.unshift(a.image);
@@ -217,22 +212,39 @@ $('save-about').addEventListener('click',async()=>{
  finally{button.disabled=false;button.textContent='SAVE ABOUT SECTION ↗';}
 });
 
-// Drag directly on each crop frame, or fine-tune with the X/Y sliders.
+// Drag directly on each crop frame. The image element is repositioned on every pointer move,
+// so the crop is visible immediately (before saving or publishing).
 function bindCropEditor(kind){
- const prefix=kind==='hero'?'hero':'about', frame=$(prefix+'-preview');
+ const prefix=kind==='hero'?'hero':'about', frame=$(prefix+'-preview'), image=$(prefix+'-preview-image');
  const update=(x,y)=>{
   const pos={x:Math.round(clampCrop(x)),y:Math.round(clampCrop(y))};
-  if(kind==='hero')siteSettings.heroPosition=pos;else{siteSettings.about={...(siteSettings.about||{}),imagePosition:pos};}
+  if(kind==='hero')siteSettings.heroPosition=pos;else siteSettings.about={...(siteSettings.about||{}),imagePosition:pos};
   applyCropPreview(kind);
   $(`${prefix}-save-state`).textContent='UNSAVED CHANGES';
  };
  ['x','y'].forEach(axis=>$(`${prefix}-position-${axis}`).addEventListener('input',e=>{const p=cropPosition(kind);p[axis]=Number(e.target.value);update(p.x,p.y);}));
  $(`${prefix}-position-reset`).addEventListener('click',()=>update(50,kind==='hero'?38:35));
  let drag=null;
- frame.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;const p=cropPosition(kind);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:p};frame.setPointerCapture(e.pointerId);frame.classList.add('is-dragging');e.preventDefault();});
- frame.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const r=frame.getBoundingClientRect();const nx=drag.start.x-(e.clientX-drag.x)/Math.max(1,r.width)*100;const ny=drag.start.y-(e.clientY-drag.y)/Math.max(1,r.height)*100;update(nx,ny);});
+ function overflow(){
+  if(!image||!image.naturalWidth||!image.naturalHeight)return {x:frame.clientWidth,y:frame.clientHeight};
+  const scale=Math.max(frame.clientWidth/image.naturalWidth,frame.clientHeight/image.naturalHeight);
+  return {x:Math.max(1,image.naturalWidth*scale-frame.clientWidth),y:Math.max(1,image.naturalHeight*scale-frame.clientHeight)};
+ }
+ frame.addEventListener('pointerdown',e=>{
+  if(e.button!==0&&e.pointerType==='mouse')return;
+  const p=cropPosition(kind);drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:p};
+  frame.setPointerCapture(e.pointerId);frame.classList.add('is-dragging');e.preventDefault();
+ });
+ frame.addEventListener('pointermove',e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const o=overflow(),dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  // CSS object-position moves across the image's actual overflow, not the frame's full width.
+  const nx=drag.start.x-(dx/o.x)*100,ny=drag.start.y-(dy/o.y)*100;
+  update(nx,ny);
+ });
  const stop=e=>{if(drag&&drag.id===e.pointerId){drag=null;frame.classList.remove('is-dragging');}};
- frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('is-dragging');});
+ frame.addEventListener('pointerup',stop);frame.addEventListener('pointercancel',stop);
+ frame.addEventListener('lostpointercapture',()=>{drag=null;frame.classList.remove('is-dragging');});
 }
 bindCropEditor('hero');bindCropEditor('about');
 
