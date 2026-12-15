@@ -10,12 +10,12 @@ window.RAGUNA_PROJECTS = [
     "images": [
       "photo-01.webp",
       "photo-09.webp",
-      "1797319624156-1-30eefcba-4a1e-41b8-b662-f170aa9f69a0-masked.png",
-      "1797319627538-2-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
-      "1797319630788-3-9c3a2a43-19f7-4b92-a9c2-7f84d4410a49-masked.png",
-      "1797319634549-4-2396b458-5195-47c6-88b2-7b9342ae37f9-masked.png",
-      "1797319638003-5-41083682-6630-47d7-86bb-00a9050f3e39-masked.png",
-      "1797319641752-6-bc8c4367-adef-4d69-89ce-8dd170f302db-masked.png"
+      "1797319713707-1-30eefcba-4a1e-41b8-b662-f170aa9f69a0-masked.png",
+      "1797319717636-2-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
+      "1797319721045-3-9c3a2a43-19f7-4b92-a9c2-7f84d4410a49-masked.png",
+      "1797319724337-4-2396b458-5195-47c6-88b2-7b9342ae37f9-masked.png",
+      "1797319728491-5-41083682-6630-47d7-86bb-00a9050f3e39-masked.png",
+      "1797319732337-6-bc8c4367-adef-4d69-89ce-8dd170f302db-masked.png"
     ]
   },
   {
