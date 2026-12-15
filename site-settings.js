@@ -1,7 +1,7 @@
 window.RAGUNA_SITE_SETTINGS = {
   "heroImage": "1797324117719-17595-48dfa0c2-cae200d9-43e9-4d65-91c0-ca6a07d737f3.jpeg",
   "about": {
-    "image": "photo-06.webp",
+    "image": "1797324663769-72359-55314c87-cae200d9-43e9-4d65-91c0-ca6a07d737f3.jpeg",
     "sectionLabel": "03 / WHO AM I",
     "eyebrow": "// A PERSONAL POINT OF VIEW",
     "titleLine1": "Seeing the",
