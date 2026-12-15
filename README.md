@@ -1,11 +1,14 @@
-# RAGUNA Photography Portfolio
+# RAGUNA Photography
 
-A responsive, single-page photography portfolio inspired by the editorial layout, oversized typography, numbered sections, horizontal image rail and asymmetric project presentation of Vincent Trieu's portfolio.
+Static photography portfolio for GitHub Pages.
 
-## Publish with GitHub Pages
-1. Upload the contents of this project to the root of `cuonglam0105.github.io`.
-2. In GitHub, open **Settings → Pages**.
-3. Under **Build and deployment**, select **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
-4. Wait for GitHub Pages to publish.
+## Publish
+Upload the full contents of this folder to the root of `cuonglam0105.github.io` and commit to `main`. GitHub Pages will publish the homepage and project subpages automatically.
 
-All portfolio photographs are stored locally in `assets/images/`.
+## Project structure
+- `index.html` — homepage with one cover image per project.
+- `work/<project-slug>/index.html` — individual project detail pages.
+- `assets/images/` — supplied photography.
+- `styles.css`, `project.css`, `script.js` — site styling and interactions.
+
+To add more photographs to a project, place the files in `assets/images/` and add another `<figure class="detail-frame">` to that project's `work/<project-slug>/index.html`.
