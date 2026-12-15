@@ -12,7 +12,6 @@ window.RAGUNA_PROJECTS = [
       "photo-09.webp",
       "1797320238770-1-d31bdc56-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
       "1797320242590-2-3dc22207-9c3a2a43-19f7-4b92-a9c2-7f84d4410a49-masked.png",
-      "1797320246323-3-2d97dc12-2396b458-5195-47c6-88b2-7b9342ae37f9-masked.png",
       "1797320249917-4-41216c14-41083682-6630-47d7-86bb-00a9050f3e39-masked.png"
     ],
     "concept": "",
