@@ -1,12 +1,11 @@
-# RAGUNA PHOTOGRAPHY
+# RAGUNA Photography Portfolio
 
-Responsive one-page portfolio using HTML, CSS and JavaScript. Includes 11 supplied photographs and a keyboard-accessible lightbox.
+A responsive, single-page photography portfolio inspired by the editorial layout, oversized typography, numbered sections, horizontal image rail and asymmetric project presentation of Vincent Trieu's portfolio.
 
-## Update the live GitHub Pages site
-1. Extract this ZIP on your computer.
-2. Open your GitHub repository `cuonglam0105.github.io`.
-3. Choose **Add file → Upload files**.
-4. Upload/drag the updated `index.html`, `styles.css`, `script.js`, and the entire `assets` folder from this project. Keep the folder structure intact.
-5. Commit the changes to `main`. GitHub Pages will redeploy automatically.
+## Publish with GitHub Pages
+1. Upload the contents of this project to the root of `cuonglam0105.github.io`.
+2. In GitHub, open **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**, branch `main`, folder `/ (root)`, then Save.
+4. Wait for GitHub Pages to publish.
 
-The image files are in `assets/images/` as `photo-01.webp` through `photo-11.webp`. Replace the contact link in `index.html` with your preferred email or social profile before sharing publicly.
+All portfolio photographs are stored locally in `assets/images/`.
