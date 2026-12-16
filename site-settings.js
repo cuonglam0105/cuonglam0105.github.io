@@ -35,19 +35,19 @@ window.RAGUNA_SITE_SETTINGS = {
         "label": "01 / LIGHT",
         "title": "Shape the light.",
         "description": "Finding the balance between highlights, shadows and atmosphere.",
-        "image": "photo-06.webp"
+        "image": "photo-03.webp"
       },
       {
         "label": "02 / CHARACTER",
         "title": "Honor the character.",
         "description": "Keeping the details, expression and personality in focus.",
-        "image": "1797320357559-5-e2de7dcf-41083682-6630-47d7-86bb-00a9050f3e39-masked.png"
+        "image": "photo-02.webp"
       },
       {
         "label": "03 / EMOTION",
         "title": "Keep the feeling.",
         "description": "Turning a passing moment into an image worth returning to.",
-        "image": "photo-10.webp"
+        "image": "photo-04.webp"
       }
     ],
     "filmstrip": [
@@ -55,14 +55,15 @@ window.RAGUNA_SITE_SETTINGS = {
       "1797320346410-2-66b90d87-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
       "1797320362219-6-14fdb12d-bc8c4367-adef-4d69-89ce-8dd170f302db-masked.png",
       "1797325399412-3-4676db85-319bca10-39ff-4766-a220-eb5e8f441a2b-masked.png",
-      "festival-7a523c1545479522.png",
-      "festival-963bf915a4be0a04.png",
-      "festival-a5e624478f2dec09.png",
-      "festival-def801fd2f86ef24.png",
+      "festival-50631a5700bfc3d6.png",
+      "festival-899bdd5b5f679507.png",
+      "festival-dc17a24ccec9be49.png",
       "photo-03.webp",
       "photo-04.webp",
       "photo-05.webp",
       "photo-06.webp",
+      "photo-08.webp",
+      "photo-09.webp",
       "photo-11.webp"
     ]
   },
