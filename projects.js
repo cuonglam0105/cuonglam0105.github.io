@@ -213,9 +213,9 @@ window.RAGUNA_PROJECTS = [
   {
     "slug": "blue-hour",
     "number": "08",
-    "title": "Blue Hour",
-    "subtitle": "COLOR & CHARACTER",
-    "category": "COSPLAY PHOTOGRAPHY",
+    "title": "Hatsune Miku",
+    "subtitle": "Hatsune Miku",
+    "category": "COSPLAY FESTIVAL",
     "story": "A portrait study of cool tones, expressive styling and a striking contrast of color.",
     "cover": "photo-08.webp",
     "images": [

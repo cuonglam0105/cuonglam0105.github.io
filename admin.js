@@ -14,7 +14,7 @@ const b64utf8 = str => btoa(unescape(encodeURIComponent(str)));
 const decodeB64 = str => decodeURIComponent(escape(atob(str.replace(/\n/g,''))));
 const repoPath = path => `/repos/${owner}/${repo}/contents/${path.split('/').map(encodeURIComponent).join('/')}`;
 async function getFile(path){
-  const d=await api(`${repoPath(path)}?ref=${encodeURIComponent(branch)}`);
+  const d=await api(`${repoPath(path)}?ref=${encodeURIComponent(branch)}&ts=${Date.now()}`);
   return {text:decodeB64(d.content),sha:d.sha};
 }
 let tail = Promise.resolve(), pendingWrites = 0, runningForms = 0;
@@ -50,6 +50,70 @@ function enqueue(write){
 }
 function putFile(...args){return enqueue(()=>writeFile(...args));}
 
+const snapshots = new Map();
+function readDocument(text){
+  return JSON.parse(text.slice(text.indexOf('=')+1).trim().replace(/;$/, ''));
+}
+function remember(path,file){
+  versions.set(path,file.sha);
+  snapshots.set(path,{local:file.text,remote:file.text});
+}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+function mergeFields(base,local,remote,key){
+  if(same(base,local)) return remote;
+  if(same(base,remote) || same(local,remote)) return local;
+  if([base,local,remote].every(x=>x && typeof x==='object' && !Array.isArray(x))){
+    const merged={...remote};
+    for(const field of new Set([...Object.keys(base),...Object.keys(local)])){
+      const value=mergeFields(base[field],local[field],remote[field],key+'.'+field);
+      if(value===undefined) delete merged[field];
+      else merged[field]=value;
+    }
+    return merged;
+  }
+  throw new Error('Hai phiên cùng sửa '+key+'. Đã giữ nội dung trong biểu mẫu, chưa ghi đè GitHub.');
+}
+function mergeDocument(path,baseText,localText,remoteText){
+  if(baseText===remoteText) return localText;
+  const [base,local,remote]=[baseText,localText,remoteText].map(readDocument);
+  let result;
+  if(path==='projects.js'){
+    const index=list=>Object.fromEntries(list.map(p=>[p.slug,p]));
+    const merged=mergeFields(index(base),index(local),index(remote),'project');
+    const order=new Set([...remote,...local].map(p=>p.slug));
+    result=[...order].map(slug=>merged[slug]).filter(Boolean);
+    if(result.filter(p=>p.featured).length>1) throw new Error('Hai phiên chọn hai project nổi bật khác nhau.');
+  }else result=mergeFields(base,local,remote,'settings');
+  return localText.slice(0,localText.indexOf('=')+2)+JSON.stringify(result,null,2)+';\n';
+}
+
+// Retain the local baseline separately. Queued snapshots may not yet contain
+// other tabs' changes, even after a successful merge.
+async function commitSnapshot(path,job){
+  const previous=snapshots.get(path);
+  let remote=previous?.remote, sha=versions.get(path);
+  for(let attempt=0;attempt<5;attempt++){
+    const text=previous ? mergeDocument(path,previous.local,job.content,remote) : job.content;
+    try{
+      if(text!==remote){
+        const result=await writeFile(path,text,job.message,sha);
+        sha=result.content.sha;
+      }
+      versions.set(path,sha);
+      snapshots.set(path,{local:job.content,remote:text});
+      return;
+    }catch(error){
+      if(error.status!==409 && !/does not match|sha/i.test(error.message)) throw error;
+      if(!previous) throw new Error('Tệp vừa được tạo ở phiên khác. Hãy kiểm tra bản mới trước khi lưu.');
+      await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+      const fresh=await getFile(path);
+      remote=fresh.text;
+      sha=fresh.sha;
+    }
+  }
+  throw new Error('GitHub chưa đồng bộ xong. Nội dung vẫn còn trong biểu mẫu, hãy bấm Save lại.');
+}
+
 // Each snapshot includes the entire document. Replace only a waiting snapshot,
 // never the one GitHub is processing. Chain the returned SHA across writes.
 function saveDocument(path,content,message){
@@ -63,18 +127,7 @@ function saveDocument(path,content,message){
   queued.set(path,job);
   job.promise=enqueue(async()=>{
     queued.delete(path);
-    const sha=versions.get(path);
-    try{
-      const result=await writeFile(path,job.content,job.message,sha);
-      versions.set(path,result.content.sha);
-    }catch(error){
-      if(error.status!==409 && error.status!==422 && !/does not match/i.test(error.message)) throw error;
-      const remote=await getFile(path);
-      if(remote.text===job.content){versions.set(path,remote.sha);return;}
-      if(remote.sha!==sha) throw new Error(path+' đã thay đổi ở phiên khác. Sao chép nội dung đang sửa trước khi tải lại trang.');
-      const retry=await writeFile(path,job.content,job.message,sha);
-      versions.set(path,retry.content.sha);
-    }
+    return commitSnapshot(path,job);
   });
   return job.promise;
 }
@@ -119,7 +172,7 @@ async function writeFile(path, content, message, sha, alreadyBase64=false){
 }
 async function loadProjects(){
   const f=await getFile('projects.js');
-    versions.set('projects.js',f.sha);
+    remember('projects.js',f);
   const match=f.text.match(/window\.RAGUNA_PROJECTS\s*=\s*([\s\S]*?)\s*;?\s*$/);
   if(!match) throw new Error('Không đọc được projects.js. Hãy kiểm tra file catalog.');
   projects=(new Function(`return (${match[1]})`))();
@@ -133,7 +186,7 @@ async function saveCatalog(message='Update portfolio projects'){
 async function loadSiteSettings(){
   try{
     const f=await getFile('site-settings.js');
-    versions.set('site-settings.js',f.sha);
+    remember('site-settings.js',f);
     const match=f.text.match(/window\.RAGUNA_SITE_SETTINGS\s*=\s*([\s\S]*?)\s*;?\s*$/);
     if(match) siteSettings={...siteSettings,...(new Function(`return (${match[1]})`))()};
   }catch(e){ if(!String(e.message).includes('Not Found')) throw e; }
