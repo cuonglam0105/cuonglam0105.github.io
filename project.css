@@ -153,3 +153,9 @@
 .more-work-arrow{z-index:3;}
 .more-works-heading p strong{color:#e3d6b9;font-weight:600;}
 @media(max-width:760px){.more-work-match{left:12px;bottom:12px;font-size:7px;padding:6px 7px;}}
+
+/* V30 image delivery: subtle progressive reveal; source files remain untouched. */
+img.raguna-image { opacity: .001; transition: opacity .35s ease; }
+img.raguna-image.is-image-ready { opacity: 1; }
+img.raguna-image.is-image-error { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { img.raguna-image { transition: none; } }
