@@ -74,7 +74,7 @@ window.RAGUNA_PROJECTS = [
     "number": "03",
     "title": "Unknow 2",
     "subtitle": "Unknow 2",
-    "category": "CINEMATIC PORTRAIT",
+    "category": "COSPLAY FESTIVAL",
     "story": "A cinematic portrait surrounded by the energy and lights of the city after dark.",
     "cover": "photo-03.webp",
     "images": [
