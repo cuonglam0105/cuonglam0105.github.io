@@ -20,7 +20,6 @@ a, button, input, select, textarea { touch-action: manipulation; }
   .section-shell { width: 100%; }
   .approach-card, .project, .social-card { min-width: 0; }
   .project img { transform: none; }
-  .project:active img, .approach-card:active img { filter: brightness(.9); }
   .lightbox button, .home-lightbox button { width: 46px; height: 46px; min-width: 46px; min-height: 46px; }
   .client-inquiry { scroll-margin-top: 22px; }
   .inquiry-form input, .inquiry-form select, .inquiry-form textarea { font-size: 16px; }
