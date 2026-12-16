@@ -11,11 +11,12 @@
   <link rel="stylesheet" href="mobile-experience.css?v=32">
   <link rel="icon" type="image/svg+xml" href="assets/brand/icon.svg">
   <link rel="stylesheet" href="brand.css?v=33">
+  <link rel="stylesheet" href="journal.css?v=34">
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a><header class="topbar">
   <a class="brand" href="./"><img class="raguna-logo" src="assets/brand/raguna.png" alt="RAGUNA Photography" width="192" height="64"></a>
-  <nav aria-label="Main navigation"><a href="#approach">APPROACH</a><a href="#work">PORTFOLIO</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
+  <nav aria-label="Main navigation"><a href="#approach">APPROACH</a><a href="#work">PORTFOLIO</a><a href="#about">ABOUT</a><a href="#journal">JOURNAL</a><a href="#contact">CONTACT</a></nav>
   <div class="nav-right"><span class="live-dot"></span><span>AVAILABLE FOR CREATIVE WORK</span></div>
   <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
 </header>
@@ -58,7 +59,25 @@
     <div class="section-top"><span>04&nbsp; / &nbsp;TOOLS & PROCESS</span><span>THE CREATIVE KIT</span></div><div class="tools-grid"><h2>Made with<br><em>intention.</em></h2><div class="tool-list"><div><span class="mono">01 / CAMERA</span><b>Canon EOS R50</b></div><div><span class="mono">02 / LENSES</span><b>RF 35mm · RF 85mm</b></div><div><span class="mono">03 / COLOR</span><b>Lightroom · Photoshop</b></div><div><span class="mono">04 / APPROACH</span><b>Light · Character · Emotion</b></div></div></div>
   </section>
 
-  <footer id="contact"><div class="section-top"><span>05&nbsp; / &nbsp;LET'S CONNECT</span><span>VIETNAM · OPEN TO COLLABORATION</span></div><p class="mono eyebrow">HAVE A PROJECT OR A CHARACTER IN MIND?</p><h2>Let's make<br><em>something</em><br>memorable<span>.</span></h2><a class="contact-cta" href="mailto:hello@ragunaphotography.com">CONTACT RAGUNA <b>↗</b></a>
+  <section class="section-shell journal" id="journal" aria-labelledby="journal-heading">
+    <div class="section-top"><span>05 / PHOTOGRAPHY JOURNAL</span><span>RAGUNA</span></div>
+    <h2 id="journal-heading">Field <em>notes.</em></h2>
+    <div id="journal-list"></div>
+    <p id="journal-empty">New stories are in development. <a href="#work">Browse the portfolio ↗</a></p>
+  </section>
+  <dialog id="journal-reader" aria-labelledby="note-heading">
+    <button type="button" autofocus aria-label="Close article">×</button>
+    <div class="note-layout">
+      <img alt="">
+      <article>
+        <span class="mono"></span>
+        <h2 id="note-heading"></h2>
+        <div id="note-body"></div>
+        <a class="note-project">View collection ↗</a>
+      </article>
+    </div>
+  </dialog>
+  <footer id="contact"><div class="section-top"><span>06&nbsp; / &nbsp;LET'S CONNECT</span><span>VIETNAM · OPEN TO COLLABORATION</span></div><p class="mono eyebrow">HAVE A PROJECT OR A CHARACTER IN MIND?</p><h2>Let's make<br><em>something</em><br>memorable<span>.</span></h2><a class="contact-cta" href="mailto:hello@ragunaphotography.com">CONTACT RAGUNA <b>↗</b></a>
     <div class="social-links" aria-label="More ways to connect with Raguna">
       <div class="social-heading-row"><span class="mono social-heading">MORE WAYS TO CONNECT</span><span class="mono social-note">FOLLOW THE WORK · SAY HELLO</span></div>
       <div class="social-card-grid">
@@ -83,4 +102,5 @@
 </dialog>
 <script src="image-delivery.js?v=30" defer></script>
 <script src="projects.js"></script><script src="site-settings.js"></script><script src="script.js?v=32"></script>
+<script src="journal.js?v=34"></script>
 </body></html>

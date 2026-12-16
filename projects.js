@@ -1,6 +1,8 @@
 window.RAGUNA_PROJECTS = [
   {
     "slug": "blossom-in-light",
+    "journalTitle": "How pink holds a portrait together",
+    "journalBody": "In Cyrene, pink does two jobs. Across the larger areas of the portrait it sets a quiet mood. In the small luminous details it gives the eye somewhere to pause.\n\nTry looking at the image first as a thumbnail. The colour reads almost as a single shape. Open the full frame and follow the brightest accents. Notice how a small shift towards white can separate a detail from its surroundings while keeping the palette soft.\n\nThat change of scale is part of the pleasure of a fantasy portrait. From a distance you see the world. Up close you start to meet the character.",
     "number": "01",
     "title": "Cyrene",
     "subtitle": "Cyrene",
@@ -134,6 +136,8 @@ window.RAGUNA_PROJECTS = [
   },
   {
     "slug": "crimson-veil",
+    "journalTitle": "Reading texture in a single colour",
+    "journalBody": "What happens when red fills a frame? At first the colour takes over. Give the portrait a few seconds and the darker folds and fine edges start to come forward.\n\nCrimson Veil rewards a slow look at the transitions between neighbouring reds. Where the light falls away gradually, the surface feels soft. A sharp boundary gives even a small detail weight.\n\nFollow one of those edges into shadow. The point where it disappears leaves a little of the costume to the imagination.",
     "number": "05",
     "title": "Crimson Veil",
     "subtitle": "DARK EDITORIAL",
@@ -176,6 +180,8 @@ window.RAGUNA_PROJECTS = [
   },
   {
     "slug": "blue-hour",
+    "journalTitle": "Where cool colours lead the eye",
+    "journalBody": "A cool palette can make a portrait feel still. In Blue Hour, the moments of stronger colour interrupt that stillness and give the gaze a route through the frame.\n\nLook away for a moment, then return to the photograph. Which detail catches your eye first? Now cover that part of the frame and see where your attention goes next.\n\nThis is a useful way to read a portrait. A small patch of colour can carry as much visual weight as a much larger area of quieter tones.",
     "number": "08",
     "title": "Blue Hour",
     "subtitle": "COLOR & CHARACTER",

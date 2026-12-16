@@ -396,7 +396,7 @@ function renderProjectControls(p){
 function selectProject(slug){
  selectedSlug=slug; const p=projects.find(x=>x.slug===slug); if(!p)return;
  $('empty-state').hidden=true; $('project-form').hidden=false; $('editor-heading').textContent=p.title;
- $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
+ $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
  renderProjectControls(p);pendingFiles=[]; $('photo-files').value=''; $('upload-queue').textContent=''; renderPhotos(); renderList(); $('save-state').textContent='LOADED';
 }
 async function commitProjectControl(message){
@@ -433,7 +433,7 @@ function renderPhotos(){
  grid.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
 }
 function dirty(){$('save-state').textContent='UNSAVED CHANGES';}
-['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing'].forEach(id=>$(id)?.addEventListener('input',dirty));
+['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(id=>$(id)?.addEventListener('input',dirty));
 $('photo-files').addEventListener('change',e=>{pendingFiles=[...e.target.files];$('upload-queue').textContent=pendingFiles.length?`${pendingFiles.length} file(s) selected — ${pendingFiles.map(f=>f.name).join(', ')}`:'';});
 function validateImageFile(file){
  const allowed=['image/jpeg','image/png','image/webp','image/avif','image/gif'];
@@ -479,7 +479,7 @@ async function saveProject(){
  if(projects.some(x=>x.slug===newSlug&&x.slug!==p.slug)){toast('Slug này đã được project khác sử dụng.');return;}
  const oldSlug=p.slug; const button=$('save-project');button.disabled=true;button.textContent='SAVING…';
  try{
-  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
+  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
   p.status=$('project-status').value||p.status||'published';p.published=p.status==='published';p.archived=p.status==='archived';p.featured=$('project-featured').checked;p.seoTitle=$('seo-title').value.trim();p.seoDescription=$('seo-description').value.trim();p.seoImage=$('seo-image').value||'';p.ogTitle=$('seo-og-title').value.trim();p.ogDescription=$('seo-og-description').value.trim();p.twitterTitle=$('seo-twitter-title').value.trim();p.canonicalUrl=$('seo-canonical').value.trim();p.seoImageAlt=$('seo-image-alt').value.trim();if(p.featured)projects.forEach(other=>{if(other!==p)other.featured=false;});
   if(pendingFiles.length){
    const queue=[...pendingFiles];let completed=0;const failures=[];

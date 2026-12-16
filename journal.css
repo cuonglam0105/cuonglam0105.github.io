@@ -1,0 +1,26 @@
+.journal {padding-block: clamp(56px,8vw,130px)}
+.journal h2 {font:800 clamp(44px,8vw,124px)/1 Manrope,sans-serif;letter-spacing:-.075em;text-transform:uppercase;margin:48px 0}
+.journal em {font-style:normal;color:var(--sand)}
+#journal-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,60px)}
+#journal-list a {display:flex;flex-direction:column;align-items:start;overflow-wrap:anywhere}
+#journal-list img {width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 35%;margin-bottom:24px}
+#journal-list .mono,#journal-reader .mono {color:var(--sand);letter-spacing:.15em;text-transform:uppercase}
+#journal-list h3 {font:600 clamp(22px,2.3vw,40px)/1.14 Manrope,sans-serif;letter-spacing:-.045em;margin:14px 0 24px}
+#journal-list small,.note-project {margin-top:auto;font:12px var(--mono);border-bottom:1px solid;padding-bottom:5px}
+#journal-list a:hover h3 {color:var(--sand)}
+html:has(#journal-reader[open]) {overflow:hidden}
+#journal-reader {background:var(--panel);color:var(--ink);width:min(1080px,94vw);max-height:90dvh;padding:0;border:1px solid var(--line);margin:auto;overscroll-behavior:contain}
+#journal-reader::backdrop {background:#000c}
+#journal-reader button {position:sticky;top:8px;float:right;z-index:1;margin:8px 8px -60px 0;width:44px;height:44px;border:1px solid #ffffff50;background:#10100f;color:white;font:26px sans-serif;cursor:pointer}
+.note-layout {display:grid;grid-template-columns:42% minmax(0,1fr);width:100%}
+.note-layout img {width:100%;height:100%;min-height:0;object-fit:cover;object-position:center 30%}
+.note-layout article {padding:64px clamp(24px,4vw,72px);overflow-wrap:anywhere}
+#note-heading {font:700 clamp(32px,3.5vw,54px)/1.06 Manrope,sans-serif;letter-spacing:-.05em;margin:18px 0 32px}
+#note-body p {white-space:pre-line;font:18px/1.65 Georgia,serif;margin:0 0 1.3em;color:#ded9ce}
+@media(max-width:1050px){.topbar .nav-right{display:none}}
+@media(max-width:720px){
+  #journal-list,.note-layout {grid-template-columns:minmax(0,1fr);gap:0}
+  #journal-list {row-gap:48px}
+  .note-layout img {height:36dvh}
+  .note-layout article {padding:28px 22px 44px}
+}

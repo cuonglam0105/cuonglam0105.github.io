@@ -223,6 +223,12 @@
             <label>Subtitle<input id="subtitle" maxlength="120" placeholder="A DREAM IN PINK"></label>
             <label>Category<input id="category" maxlength="80" placeholder="COSPLAY PHOTOGRAPHY"></label>
           </div>
+          <details>
+            <summary>Photography Journal / Bài viết</summary>
+            <p class="muted">Nhập đủ tiêu đề và nội dung rồi lưu project để đăng bài trên trang chủ khi project công khai. Để trống tiêu đề để gỡ bài. Dùng dòng trống để tách đoạn. Nội dung đã lưu trong repo công khai, kể cả bản nháp.</p>
+            <label>Tiêu đề bài viết<input id="journalTitle" maxlength="120"></label>
+            <label>Nội dung<textarea id="journalBody" rows="12" maxlength="15000"></textarea></label>
+          </details>
           <label>Project introduction / Story<textarea id="story" rows="4" maxlength="1000" placeholder="Write a few lines about this collection..."></textarea></label>
           <section class="v26-cms-box">
             <div class="v26-cms-heading"><div><p class="eyebrow">V26 / PROJECT CONTROL</p><h3>Publishing & visibility</h3></div><span id="project-status-badge" class="v26-status-badge">PUBLISHED</span></div>
@@ -273,5 +279,5 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=29"></script>
+<script src="admin.js?v=34"></script>
 </body></html>
