@@ -5,9 +5,9 @@ let owner='', repo='', token='', branch='main', projects=[], selectedSlug=null, 
 const headers = () => ({'Authorization':`Bearer ${token}`,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const toast = msg => { const el=$('toast'); el.textContent=msg; el.classList.add('show'); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove('show'),4200); };
 const api = async (path, options={}) => {
-  const r=await fetch(`${API}${path}`,{...options,headers:{...headers(),...(options.headers||{})}});
+  const r=await fetch(`${API}${path}`,{cache:"no-store",...options,headers:{...headers(),...(options.headers||{})}});
   const data=await r.json().catch(()=>({}));
-  if(!r.ok) throw new Error(data.message || `GitHub API error ${r.status}`);
+  if(!r.ok) throw Object.assign(new Error(data.message || `GitHub API error ${r.status}`),{status:r.status});
   return data;
 };
 const b64utf8 = str => btoa(unescape(encodeURIComponent(str)));
@@ -17,13 +17,109 @@ async function getFile(path){
   const d=await api(`${repoPath(path)}?ref=${encodeURIComponent(branch)}`);
   return {text:decodeB64(d.content),sha:d.sha};
 }
-async function putFile(path, content, message, sha, alreadyBase64=false){
+let tail = Promise.resolve(), pendingWrites = 0, runningForms = 0;
+const versions = new Map(), queued = new Map();
+const revisions = new WeakMap();
+const panelOf = el => el.closest('.panel');
+const revision = panel => revisions.get(panel) || 0;
+const sync = document.createElement('div');
+sync.setAttribute('role','status');
+sync.style.cssText = 'position:fixed;bottom:18px;left:18px;background:#24231f;color:#fff;padding:12px 16px;z-index:9999;font:13px sans-serif;pointer-events:none';
+document.body.append(sync);
+function progress(){
+  sync.hidden = !pendingWrites && !runningForms;
+  sync.textContent = pendingWrites > 1 ? 'Đang lưu · '+(pendingWrites-1)+' bản chờ' : 'Đang đồng bộ GitHub…';
+  $('disconnect').disabled = !sync.hidden;
+}
+progress();
+for(const type of ['input','change']) document.addEventListener(type, e=>{
+  const panel=panelOf(e.target);
+  if(panel) revisions.set(panel,revision(panel)+1);
+},true);
+window.addEventListener('beforeunload', e=>{
+  if(pendingWrites || runningForms){e.preventDefault();e.returnValue='';}
+});
+
+// Only one branch mutation at a time. A failed request must not stall later saves.
+function enqueue(write){
+  pendingWrites++;
+  progress();
+  const result=tail.then(write).finally(()=>{pendingWrites--;progress();});
+  tail=result.catch(()=>{});
+  return result;
+}
+function putFile(...args){return enqueue(()=>writeFile(...args));}
+
+// Each snapshot includes the entire document. Replace only a waiting snapshot,
+// never the one GitHub is processing. Chain the returned SHA across writes.
+function saveDocument(path,content,message){
+  const waiting=queued.get(path);
+  if(waiting){
+    waiting.content=content;
+    waiting.message=message;
+    return waiting.promise;
+  }
+  const job={content,message};
+  queued.set(path,job);
+  job.promise=enqueue(async()=>{
+    queued.delete(path);
+    const sha=versions.get(path);
+    try{
+      const result=await writeFile(path,job.content,job.message,sha);
+      versions.set(path,result.content.sha);
+    }catch(error){
+      if(error.status!==409 && error.status!==422 && !/does not match/i.test(error.message)) throw error;
+      const remote=await getFile(path);
+      if(remote.text===job.content){versions.set(path,remote.sha);return;}
+      if(remote.sha!==sha) throw new Error(path+' đã thay đổi ở phiên khác. Sao chép nội dung đang sửa trước khi tải lại trang.');
+      const retry=await writeFile(path,job.content,job.message,sha);
+      versions.set(path,retry.content.sha);
+    }
+  });
+  return job.promise;
+}
+
+// Uploads and multi-file operations keep their own UI until finished.
+// An additional click schedules one follow-up using the latest form values.
+const busyForms=new Map();
+async function runForm(button,action,exclusive=false){
+  const active=busyForms.get(button);
+  if(active?.exclusive){
+    active.again=true;
+    button.textContent='ĐÃ XẾP HÀNG';
+    return;
+  }
+  const panel=panelOf(button), start=revision(panel);
+  const job={exclusive,label:active?.label || button.textContent};
+  busyForms.set(button,job);
+  runningForms++;
+  progress();
+  button.textContent=active?'ĐÃ XẾP HÀNG':'ĐANG LƯU…';
+  const current=()=>busyForms.get(button)===job && revision(panel)===start && !job.again;
+  try{await action(current);}
+  finally{
+    runningForms--;
+    if(busyForms.get(button)===job){
+      button.textContent=job.label;
+      busyForms.delete(button);
+      if(job.again) button.click();
+    }
+    progress();
+  }
+}
+function bindSettings(id,action){
+  const button=$(id);
+  button.addEventListener('click',()=>runForm(button,action,['save-hero','save-about','save-site-seo'].includes(id)));
+}
+
+async function writeFile(path, content, message, sha, alreadyBase64=false){
   const body={message,content:alreadyBase64?content:b64utf8(content),branch};
   if(sha) body.sha=sha;
   return api(repoPath(path),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 async function loadProjects(){
   const f=await getFile('projects.js');
+    versions.set('projects.js',f.sha);
   const match=f.text.match(/window\.RAGUNA_PROJECTS\s*=\s*([\s\S]*?)\s*;?\s*$/);
   if(!match) throw new Error('Không đọc được projects.js. Hãy kiểm tra file catalog.');
   projects=(new Function(`return (${match[1]})`))();
@@ -32,31 +128,12 @@ async function loadProjects(){
 }
 async function saveCatalog(message='Update portfolio projects'){
   const text='window.RAGUNA_PROJECTS = '+JSON.stringify(projects,null,2)+';\n';
-  let lastError;
-  // GitHub can reject an update when another Studio Manager tab/session
-  // commits projects.js between the SHA lookup and the PUT request.
-  // Re-read the latest SHA and retry a few times instead of failing immediately.
-  for(let attempt=1;attempt<=3;attempt++){
-    try{
-      const latest=await getFile('projects.js');
-      await putFile('projects.js',text,message,latest.sha);
-      return;
-    }catch(e){
-      lastError=e;
-      const messageText=String(e?.message||e).toLowerCase();
-      const isShaConflict=messageText.includes('does not match') ||
-        messageText.includes('sha') ||
-        messageText.includes('409') ||
-        messageText.includes('422');
-      if(!isShaConflict || attempt===3) throw e;
-      await new Promise(resolve=>setTimeout(resolve,350*attempt));
-    }
-  }
-  throw lastError||new Error('Không thể cập nhật projects.js sau nhiều lần thử.');
+  return saveDocument('projects.js',text,message);
 }
 async function loadSiteSettings(){
   try{
     const f=await getFile('site-settings.js');
+    versions.set('site-settings.js',f.sha);
     const match=f.text.match(/window\.RAGUNA_SITE_SETTINGS\s*=\s*([\s\S]*?)\s*;?\s*$/);
     if(match) siteSettings={...siteSettings,...(new Function(`return (${match[1]})`))()};
   }catch(e){ if(!String(e.message).includes('Not Found')) throw e; }
@@ -79,10 +156,8 @@ async function loadSiteSettings(){
   renderApproachSettings();
 }
 async function saveSiteSettings(){
-  let sha;
-  try{sha=(await getFile('site-settings.js')).sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}
   const content='window.RAGUNA_SITE_SETTINGS = '+JSON.stringify(siteSettings,null,2)+';\n';
-  await putFile('site-settings.js',content,'Update homepage hero cover',sha);
+  return saveDocument('site-settings.js',content,'Update homepage settings');
 }
 function allAvailableImages(){
   return [...new Set(projects.flatMap(p=>p.images||[]))].sort((a,b)=>a.localeCompare(b));
@@ -110,8 +185,7 @@ function buildSitemap(baseUrl){
  const root=baseUrl.replace(/\/+$/,'')+'/';const urls=[root,...projects.filter(p=>(p.status||'published')==='published'&&p.published!==false&&!p.archived).map(p=>root+'work/'+encodeURIComponent(p.slug)+'/')];
  const today=new Date().toISOString().slice(0,10);return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((url,i)=>`  <url><loc>${xmlEscape(url)}</loc><lastmod>${today}</lastmod><changefreq>${i===0?'weekly':'monthly'}</changefreq><priority>${i===0?'1.0':'0.7'}</priority></url>`).join('\n')}\n</urlset>\n`;
 }
-$('save-site-seo')?.addEventListener('click',async()=>{
- const button=$('save-site-seo');button.disabled=true;button.textContent='SAVING & GENERATING…';
+bindSettings('save-site-seo',async current=>{
  try{
   const rawUrl=$('site-seo-url').value.trim();let parsed;try{parsed=new URL(rawUrl);}catch(_){throw new Error('Website canonical URL chưa hợp lệ.');}if(!['https:','http:'].includes(parsed.protocol))throw new Error('Website URL phải dùng HTTP hoặc HTTPS.');
   const seo={title:$('site-seo-title').value.trim(),description:$('site-seo-description').value.trim(),url:parsed.origin+parsed.pathname.replace(/\/*$/,'/'),author:$('site-seo-author').value.trim(),keywords:$('site-seo-keywords').value.trim(),image:$('site-seo-image').value,verification:$('site-seo-verification').value.trim(),indexing:$('site-seo-indexing').checked};
@@ -122,10 +196,10 @@ $('save-site-seo')?.addEventListener('click',async()=>{
   await putFile('sitemap.xml',buildSitemap(base),'Generate SEO sitemap',sitemapSha);
   let robotsSha;try{robotsSha=(await getFile('robots.txt')).sha;}catch(e){if(!String(e.message).includes('Not Found'))throw e;}
   await putFile('robots.txt',robots,'Update robots.txt',robotsSha);
-  renderSiteSeoSettings();$('site-seo-result').textContent=`Đã lưu SEO, tạo sitemap.xml với ${projects.filter(p=>(p.status||'published')==='published'&&p.published!==false&&!p.archived).length+1} URL và cập nhật robots.txt.`;
+  if(current()) renderSiteSeoSettings();$('site-seo-result').textContent=`Đã lưu SEO, tạo sitemap.xml với ${projects.filter(p=>(p.status||'published')==='published'&&p.published!==false&&!p.archived).length+1} URL và cập nhật robots.txt.`;
   toast('Đã lưu SEO và tạo sitemap.xml / robots.txt. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);$('site-seo-state').textContent='SAVE FAILED';toast(`Không lưu được SEO: ${e.message}`);}
- finally{button.disabled=false;button.textContent='SAVE SEO & GENERATE SITEMAP ↗';}
+
 });
 function renderAnalyticsSettings(){
  const a={enabled:false,measurementId:'',trackProject:true,trackLightbox:true,trackContact:true,...(siteSettings.analytics||{})};
@@ -140,17 +214,16 @@ function updateAnalyticsPreview(){
  $('analytics-health-copy').textContent=enabled?'GA4 will load after the website deploys.':'Nhập Measurement ID hợp lệ và bật tracking để kích hoạt.';
 }
 ['analytics-measurement-id','analytics-enabled','analytics-track-project','analytics-track-lightbox','analytics-track-contact'].forEach(id=>$(id)?.addEventListener('input',()=>{$('analytics-save-state').textContent='UNSAVED CHANGES';updateAnalyticsPreview();}));
-$('save-analytics')?.addEventListener('click',async()=>{
- const button=$('save-analytics');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-analytics',async current=>{
  try{
   const measurementId=$('analytics-measurement-id').value.trim().toUpperCase();const enabled=$('analytics-enabled').checked;
   if(enabled&&!/^G-[A-Z0-9]+$/.test(measurementId))throw new Error('Measurement ID không hợp lệ. Định dạng đúng: G-XXXXXXXXXX.');
   if(measurementId&&!/^G-[A-Z0-9]+$/.test(measurementId))throw new Error('Measurement ID phải có định dạng G-XXXXXXXXXX.');
   siteSettings.analytics={enabled,measurementId,trackProject:$('analytics-track-project').checked,trackLightbox:$('analytics-track-lightbox').checked,trackContact:$('analytics-track-contact').checked};
-  await saveSiteSettings();renderAnalyticsSettings();$('analytics-save-result').textContent=enabled?'Đã lưu cấu hình GA4. Tracking sẽ hoạt động sau khi GitHub Pages deploy hoàn tất.':'Đã lưu. Analytics hiện đang tắt; website không tải Google Analytics.';
+  await saveSiteSettings();if(current()) renderAnalyticsSettings();$('analytics-save-result').textContent=enabled?'Đã lưu cấu hình GA4. Tracking sẽ hoạt động sau khi GitHub Pages deploy hoàn tất.':'Đã lưu. Analytics hiện đang tắt; website không tải Google Analytics.';
   toast(enabled?'Đã lưu cấu hình Google Analytics 4.':'Đã tắt website analytics.');
  }catch(e){$('analytics-save-state').textContent='SAVE FAILED';toast(`Không lưu được Analytics: ${e.message}`);}
- finally{button.disabled=false;button.textContent='SAVE ANALYTICS SETTINGS ↗';}
+
 });
 $('test-analytics')?.addEventListener('click',()=>{
  const id=$('analytics-measurement-id').value.trim().toUpperCase();if(!/^G-[A-Z0-9]+$/.test(id)){toast('Nhập Measurement ID hợp lệ trước khi gửi test event.');return;}
@@ -172,17 +245,16 @@ function updateInquiryPreview(){
  $('inquiry-preview-status').classList.toggle('is-ready',enabled);
 }
 ['inquiry-enabled','inquiry-endpoint','inquiry-heading','inquiry-description','inquiry-availability','inquiry-response-time'].forEach(id=>$(id)?.addEventListener('input',()=>{$('inquiry-save-state').textContent='UNSAVED CHANGES';updateInquiryPreview();}));
-$('save-inquiry')?.addEventListener('click',async()=>{
- const button=$('save-inquiry');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-inquiry',async current=>{
  try{
   const endpoint=$('inquiry-endpoint').value.trim();const enabled=$('inquiry-enabled').checked;
   if(endpoint&&!/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(endpoint))throw new Error('Endpoint không hợp lệ. Dùng URL dạng https://formspree.io/f/xxxxxxxx.');
   if(enabled&&!endpoint)throw new Error('Anh cần nhập Formspree endpoint trước khi bật form.');
   siteSettings.inquiry={enabled,endpoint,heading:$('inquiry-heading').value.trim(),description:$('inquiry-description').value.trim(),availability:$('inquiry-availability').value.trim(),responseTime:$('inquiry-response-time').value.trim()};
-  await saveSiteSettings();renderInquirySettings();$('inquiry-save-result').textContent=enabled?'Đã lưu. Form inquiry sẽ hiển thị sau khi GitHub Pages deploy hoàn tất.':'Đã lưu. Form inquiry hiện đang tắt.';
+  await saveSiteSettings();if(current()) renderInquirySettings();$('inquiry-save-result').textContent=enabled?'Đã lưu. Form inquiry sẽ hiển thị sau khi GitHub Pages deploy hoàn tất.':'Đã lưu. Form inquiry hiện đang tắt.';
   toast(enabled?'Đã bật Client Inquiry Form.':'Đã lưu cấu hình inquiry form.');
  }catch(e){$('inquiry-save-state').textContent='SAVE FAILED';toast(`Không lưu được inquiry settings: ${e.message}`);}
- finally{button.disabled=false;button.textContent='SAVE INQUIRY SETTINGS ↗';}
+
 });
 
 function setHeroPreview(file){
@@ -209,8 +281,8 @@ $('hero-image-upload').addEventListener('change',e=>{
   $('hero-upload-status').textContent=`Selected: ${pendingHeroFile.name}`;
   $('hero-save-state').textContent='UNSAVED CHANGES';
 });
-$('save-hero').addEventListener('click',async()=>{
-  const button=$('save-hero');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-hero',async current=>{
+ const originalFile=pendingHeroFile;
   try{
     let filename=$('hero-image-select').value;
     if(pendingHeroFile){
@@ -220,11 +292,11 @@ $('save-hero').addEventListener('click',async()=>{
     if(!filename)throw new Error('Hãy chọn hoặc upload một ảnh bìa.');
     siteSettings.heroImage=filename;
     await saveSiteSettings();
-    pendingHeroFile=null;$('hero-image-upload').value='';$('hero-upload-status').textContent='';
-    renderHeroSettings();
+    if(pendingHeroFile===originalFile){pendingHeroFile=null;$('hero-image-upload').value='';$('hero-upload-status').textContent='';if(originalFile) $('hero-image-select').add(new Option(filename,filename,true,true));}
+    if(current()) renderHeroSettings();
     toast('Đã cập nhật ảnh bìa homepage. GitHub Pages sẽ publish sau khi build xong.');
   }catch(e){console.error(e);toast(`Không cập nhật được ảnh bìa: ${e.message}`);$('hero-save-state').textContent='SAVE FAILED';}
-  finally{button.disabled=false;button.textContent='SAVE HOMEPAGE COVER ↗';}
+
 });
 function aboutDefaults(){
  return {image:'photo-06.webp',sectionLabel:'03 / WHO AM I',eyebrow:'// A PERSONAL POINT OF VIEW',titleLine1:'Seeing the',titleLine2:'unseen.',lead:"I'm Raguna — an independent photographer drawn to characters, atmosphere and expressive light.",body:'My work lives somewhere between cinematic portraiture and fantasy. I enjoy building a mood through color grading while keeping the person and the original moment at the heart of every frame.',caption:'BEHIND THE LENS / VIETNAM',signature:'RAGUNA',signatureSub:'PHOTOGRAPHY'};
@@ -250,8 +322,8 @@ $('about-image-upload').addEventListener('change',e=>{
  $('about-upload-status').textContent=`Selected: ${pendingAboutFile.name}`;$('about-save-state').textContent='UNSAVED CHANGES';
 });
 ['about-section-label','about-eyebrow','about-title-line1','about-title-line2','about-lead','about-body','about-caption','about-signature','about-signature-sub'].forEach(id=>$(id).addEventListener('input',()=>$('about-save-state').textContent='UNSAVED CHANGES'));
-$('save-about').addEventListener('click',async()=>{
- const button=$('save-about');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-about',async current=>{
+ const originalFile=pendingAboutFile;
  try{
   const a={...aboutDefaults(),...(siteSettings.about||{})};
   const map={'about-section-label':'sectionLabel','about-eyebrow':'eyebrow','about-title-line1':'titleLine1','about-title-line2':'titleLine2','about-lead':'lead','about-body':'body','about-caption':'caption','about-signature':'signature','about-signature-sub':'signatureSub'};
@@ -260,10 +332,10 @@ $('save-about').addEventListener('click',async()=>{
   if(pendingAboutFile){$('about-upload-status').textContent='Uploading about portrait…';filename=await uploadPhoto(pendingAboutFile,Math.floor(Math.random()*100000));}
   if(!filename)throw new Error('Hãy chọn hoặc upload ảnh cho phần giới thiệu.');
   a.image=filename;siteSettings.about=a;await saveSiteSettings();
-  pendingAboutFile=null;$('about-image-upload').value='';$('about-upload-status').textContent='';renderAboutSettings();
+  if(pendingAboutFile===originalFile){pendingAboutFile=null;$('about-image-upload').value='';$('about-upload-status').textContent='';if(originalFile) $('about-image-select').add(new Option(filename,filename,true,true));}if(current()) renderAboutSettings();
   toast('Đã cập nhật phần giới thiệu photographer. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được phần giới thiệu: ${e.message}`);$('about-save-state').textContent='SAVE FAILED';}
- finally{button.disabled=false;button.textContent='SAVE ABOUT SECTION ↗';}
+
 });
 
 function toolsDefaults(){
@@ -278,17 +350,16 @@ function renderToolsSettings(){
  $('tools-save-state').textContent='CURRENT CONTENT';
 }
 ['tools-section-label','tools-kicker','tools-title-line1','tools-title-line2',...Array.from({length:4},(_,i)=>[`tools-row${i+1}-label`,`tools-row${i+1}-value`]).flat()].forEach(id=>$(id).addEventListener('input',()=>$('tools-save-state').textContent='UNSAVED CHANGES'));
-$('save-tools').addEventListener('click',async()=>{
- const button=$('save-tools');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-tools',async current=>{
  try{
   const t={...toolsDefaults(),...(siteSettings.tools||{})};
   t.sectionLabel=$('tools-section-label').value.trim();t.kicker=$('tools-kicker').value.trim();
   t.titleLine1=$('tools-title-line1').value.trim();t.titleLine2=$('tools-title-line2').value.trim();
   t.rows=Array.from({length:4},(_,i)=>({label:$(`tools-row${i+1}-label`).value.trim(),value:$(`tools-row${i+1}-value`).value.trim()}));
-  siteSettings.tools=t;await saveSiteSettings();renderToolsSettings();
+  siteSettings.tools=t;await saveSiteSettings();if(current()) renderToolsSettings();
   toast('Đã cập nhật Tools & Process. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Tools & Process: ${e.message}`);$('tools-save-state').textContent='SAVE FAILED';}
- finally{button.disabled=false;button.textContent='SAVE TOOLS & PROCESS ↗';}
+
 });
 
 function portfolioDefaults(){
@@ -302,18 +373,17 @@ function renderPortfolioSettings(){
  $('portfolio-save-state').textContent='CURRENT CONTENT';
 }
 ['portfolio-title-line1','portfolio-title-line2','portfolio-description'].forEach(id=>$(id).addEventListener('input',()=>$('portfolio-save-state').textContent='UNSAVED CHANGES'));
-$('save-portfolio').addEventListener('click',async()=>{
- const button=$('save-portfolio');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-portfolio',async current=>{
  try{
   const p={...portfolioDefaults(),...(siteSettings.portfolio||{})};
   p.titleLine1=$('portfolio-title-line1').value.trim();
   p.titleLine2=$('portfolio-title-line2').value.trim();
   p.description=$('portfolio-description').value.trim();
   if(!p.titleLine1||!p.titleLine2||!p.description) throw new Error('Vui lòng nhập đủ hai dòng tiêu đề và mô tả.');
-  siteSettings.portfolio=p;await saveSiteSettings();renderPortfolioSettings();
+  siteSettings.portfolio=p;await saveSiteSettings();if(current()) renderPortfolioSettings();
   toast('Đã cập nhật Portfolio intro. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Portfolio intro: ${e.message}`);$('portfolio-save-state').textContent='SAVE FAILED';}
- finally{button.disabled=false;button.textContent='SAVE PORTFOLIO INTRO ↗';}
+
 });
 
 function approachDefaults(){
@@ -335,17 +405,16 @@ function renderApproachSettings(){
 ['approach-section-label','approach-section-kicker','approach-eyebrow','approach-title-line1','approach-title-line2','approach-description',...Array.from({length:3},(_,i)=>['label','title','description','image'].map(k=>`approach-card${i+1}-${k}`)).flat()].forEach(id=>$(id)?.addEventListener('input',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
 ['approach-card1-image','approach-card2-image','approach-card3-image'].forEach(id=>$(id)?.addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
 $('filmstrip-image-choices').addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES');
-$('save-approach').addEventListener('click',async()=>{
- const button=$('save-approach');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-approach',async current=>{
  try{
   const a={...approachDefaults(),...(siteSettings.approach||{})};a.sectionLabel=$('approach-section-label').value.trim();a.kicker=$('approach-section-kicker').value.trim();a.eyebrow=$('approach-eyebrow').value.trim();a.titleLine1=$('approach-title-line1').value.trim();a.titleLine2=$('approach-title-line2').value.trim();a.description=$('approach-description').value.trim();
   a.cards=Array.from({length:3},(_,i)=>({label:$(`approach-card${i+1}-label`).value.trim(),title:$(`approach-card${i+1}-title`).value.trim(),description:$(`approach-card${i+1}-description`).value.trim(),image:$(`approach-card${i+1}-image`).value}));
   a.filmstrip=[...$('filmstrip-image-choices').querySelectorAll('input:checked')].map(el=>el.value);
   if(!a.titleLine1||!a.titleLine2||!a.description||a.cards.some(c=>!c.label||!c.title||!c.description||!c.image))throw new Error('Vui lòng điền đủ nội dung và chọn ảnh cho cả 3 thẻ.');
   if(a.filmstrip.length<2)throw new Error('Hãy chọn ít nhất 2 ảnh cho slideshow ngang.');
-  siteSettings.approach=a;await saveSiteSettings();renderApproachSettings();toast('Đã cập nhật Approach và slideshow ngang. GitHub Pages sẽ publish sau khi build xong.');
+  siteSettings.approach=a;await saveSiteSettings();if(current()) renderApproachSettings();toast('Đã cập nhật Approach và slideshow ngang. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được Approach: ${e.message}`);$('approach-save-state').textContent='SAVE FAILED';}
- finally{button.disabled=false;button.textContent='SAVE APPROACH & SLIDESHOW ↗';}
+
 });
 
 function contactDefaults(){
@@ -360,8 +429,7 @@ function renderContactSettings(){
  $('contact-save-state').textContent='CURRENT LINKS';
 }
 ['contact-heading','contact-tiktok','contact-facebook','contact-website'].forEach(id=>$(id).addEventListener('input',()=>$('contact-save-state').textContent='UNSAVED CHANGES'));
-$('save-contact').addEventListener('click',async()=>{
- const button=$('save-contact');button.disabled=true;button.textContent='SAVING…';
+bindSettings('save-contact',async current=>{
  try{
   const c={...contactDefaults(),...(siteSettings.contact||{})};
   c.heading=$('contact-heading').value.trim();
@@ -371,10 +439,10 @@ $('save-contact').addEventListener('click',async()=>{
   for(const key of ['tiktok','facebook','website']){
    if(c[key] && !/^https:\/\//i.test(c[key])) throw new Error(`${key} phải bắt đầu bằng https://`);
   }
-  siteSettings.contact=c;await saveSiteSettings();renderContactSettings();
+  siteSettings.contact=c;await saveSiteSettings();if(current()) renderContactSettings();
   toast('Đã cập nhật các liên kết liên hệ. GitHub Pages sẽ publish sau khi build xong.');
  }catch(e){console.error(e);toast(`Không cập nhật được liên hệ: ${e.message}`);$('contact-save-state').textContent='SAVE FAILED';}
- finally{button.disabled=false;button.textContent='SAVE CONTACT LINKS ↗';}
+
 });
 
 function slugify(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
@@ -394,6 +462,7 @@ function renderProjectControls(p){
  $('archive-project').textContent=(p.status==='archived'?'UNARCHIVE':'ARCHIVE');
 }
 function selectProject(slug){
+ const panel=panelOf($('save-project'));revisions.set(panel,revision(panel)+1);
  selectedSlug=slug; const p=projects.find(x=>x.slug===slug); if(!p)return;
  $('empty-state').hidden=true; $('project-form').hidden=false; $('editor-heading').textContent=p.title;
  $('title').value=p.title; $('slug').value=p.slug; $('subtitle').value=p.subtitle||''; $('category').value=p.category||''; $('story').value=p.story||''; ['concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(k=>{if($(k))$(k).value=p[k]||'';});
@@ -401,8 +470,7 @@ function selectProject(slug){
 }
 async function commitProjectControl(message){
  const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;
- const button=$('save-project');
- try{await saveCatalog(message||`Update project settings: ${p.title}`);renderList();renderProjectControls(p);$('save-state').textContent='SAVED';toast('Đã cập nhật trạng thái project trên GitHub.');}
+ try{await saveCatalog(message||`Update project settings: ${p.title}`);renderList();toast('Đã cập nhật trạng thái project trên GitHub.');}
  catch(e){toast(`Không cập nhật được: ${e.message}`);}
 }
 $('project-status').addEventListener('change',()=>{const p=projects.find(x=>x.slug===selectedSlug);if(!p)return;p.status=$('project-status').value;p.published=p.status==='published';p.archived=p.status==='archived';renderProjectControls(p);dirty();});
@@ -432,9 +500,16 @@ function renderPhotos(){
  grid.querySelectorAll('input[name=cover]').forEach(r=>r.addEventListener('change',()=>{p.cover=r.value;renderPhotos();dirty();}));
  grid.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{if(!confirm('Gỡ ảnh này khỏi project? File ảnh vẫn được giữ trong repository.'))return;p.images=p.images.filter(x=>x!==b.dataset.remove);if(p.cover===b.dataset.remove)p.cover=p.images[0]||'';renderPhotos();dirty();}));
 }
-function dirty(){$('save-state').textContent='UNSAVED CHANGES';}
+function dirty(){
+ const panel=panelOf($('save-project'));
+ revisions.set(panel,revision(panel)+1);
+ $('save-state').textContent='UNSAVED CHANGES';
+}
+$('project-form').addEventListener('input',e=>{
+ if(e.target.id.startsWith('seo-')) dirty();
+});
 ['title','slug','subtitle','category','story','concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(id=>$(id)?.addEventListener('input',dirty));
-$('photo-files').addEventListener('change',e=>{pendingFiles=[...e.target.files];$('upload-queue').textContent=pendingFiles.length?`${pendingFiles.length} file(s) selected — ${pendingFiles.map(f=>f.name).join(', ')}`:'';});
+$('photo-files').addEventListener('change',e=>{dirty();pendingFiles=[...e.target.files];$('upload-queue').textContent=pendingFiles.length?`${pendingFiles.length} file(s) selected — ${pendingFiles.map(f=>f.name).join(', ')}`:'';});
 function validateImageFile(file){
  const allowed=['image/jpeg','image/png','image/webp','image/avif','image/gif'];
  if(!allowed.includes(file.type)) throw new Error(`Định dạng không hỗ trợ: ${file.name}`);
@@ -472,14 +547,18 @@ async function uploadPhoto(file, index, onStatus=()=>{}){
  }
  throw new Error(`Upload thất bại: ${lastError?.message||'Unknown error'}`);
 }
-async function saveProject(){
+async function saveProject(current){
  const p=projects.find(x=>x.slug===selectedSlug); if(!p)return;
  const newTitle=$('title').value.trim(), newSlug=slugify($('slug').value.trim());
  if(!newTitle||!newSlug){toast('Project title và slug không được để trống.');return;}
  if(projects.some(x=>x.slug===newSlug&&x.slug!==p.slug)){toast('Slug này đã được project khác sử dụng.');return;}
- const oldSlug=p.slug; const button=$('save-project');button.disabled=true;button.textContent='SAVING…';
+ const oldSlug=p.slug;
+ const special=!!pendingFiles.length || oldSlug!==newSlug;
+ const locks=['project-list','new-project','duplicate-project','delete-project','photo-files','publish-project','archive-project'].map($);
+ if(special) locks.forEach(el=>el.inert=true);
+ $('save-state').textContent='SAVING…';
  try{
-  p.title=newTitle;p.slug=newSlug;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
+  p.title=newTitle;p.subtitle=$('subtitle').value.trim();p.category=$('category').value.trim();p.story=$('story').value.trim();['concept','location','camera','lens','lighting','editing','journalTitle','journalBody'].forEach(k=>{p[k]=$(k)?.value.trim()||'';});
   p.status=$('project-status').value||p.status||'published';p.published=p.status==='published';p.archived=p.status==='archived';p.featured=$('project-featured').checked;p.seoTitle=$('seo-title').value.trim();p.seoDescription=$('seo-description').value.trim();p.seoImage=$('seo-image').value||'';p.ogTitle=$('seo-og-title').value.trim();p.ogDescription=$('seo-og-description').value.trim();p.twitterTitle=$('seo-twitter-title').value.trim();p.canonicalUrl=$('seo-canonical').value.trim();p.seoImageAlt=$('seo-image-alt').value.trim();if(p.featured)projects.forEach(other=>{if(other!==p)other.featured=false;});
   if(pendingFiles.length){
    const queue=[...pendingFiles];let completed=0;const failures=[];
@@ -513,12 +592,22 @@ async function saveProject(){
     const old=await api(repoPath(`work/${oldSlug}/index.html`)).catch(()=>null);
     if(old) await putFile(`work/${oldSlug}/index.html`,redirect,`Redirect renamed project: ${oldSlug}`,old.sha);
   }
+  if(oldSlug!==newSlug){p.slug=newSlug;selectedSlug=newSlug;}
   await saveCatalog(`Update project: ${newTitle}`);
-  selectedSlug=newSlug;renderList();selectProject(newSlug);toast('Đã lưu project và cập nhật GitHub. Website sẽ publish sau khi GitHub Pages build xong.');
- }catch(e){console.error(e);toast(`Không lưu được: ${e.message}`);$('save-state').textContent='SAVE FAILED';}
- finally{button.disabled=false;button.textContent='SAVE PROJECT CHANGES ↗';}
+  renderList();
+  if(selectedSlug===newSlug && current()){
+    $('editor-heading').textContent=p.title;
+    $('slug').value=newSlug;
+    $('save-state').textContent='SAVED';
+    toast('Đã lưu '+newTitle+' trên GitHub.');
+  } else if(selectedSlug===newSlug && $('save-state').textContent==='SAVING…') $('save-state').textContent='ĐANG ĐỒNG BỘ…';
+ }catch(e){console.error(e);toast(`Không lưu được: ${e.message}`);if(current() && selectedSlug===p.slug) $('save-state').textContent='SAVE FAILED';}
+ finally{if(special) locks.forEach(el=>el.inert=false);}
+
 }
-$('project-form').addEventListener('submit',e=>{e.preventDefault();saveProject();});
+$('project-form').addEventListener('submit',e=>{e.preventDefault();
+ const exclusive=!!pendingFiles.length || slugify($('slug').value.trim())!==selectedSlug;
+ runForm($('save-project'),saveProject,exclusive);});
 $('new-project').addEventListener('click',async()=>{
  const title=prompt('Tên project mới:');if(!title)return;
  const slug=slugify(title);if(!slug){toast('Tên project chưa hợp lệ.');return;}if(projects.some(p=>p.slug===slug)){toast('Project slug đã tồn tại.');return;}
