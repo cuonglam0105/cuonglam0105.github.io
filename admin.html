@@ -8,9 +8,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="admin.css?v=34.5">
+<link rel="stylesheet" href="studio45.css?v=45">
 </head>
 <body>
-<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / V34.5</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
+<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / V45</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
 <main class="wrap">
   <section class="intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Your work.<br><em>Your story.</em></h1><p class="lede">Quản lý project, cập nhật nội dung và đưa ảnh mới lên đúng bộ sưu tập — không cần tự sửa code.</p></section>
 
@@ -27,6 +28,54 @@
 
   <section id="manager" hidden>
     <div class="status-row"><span id="connection-status">CONNECTED</span><button id="disconnect" class="text-btn">DISCONNECT</button></div>
+    <section class="panel studio-overview" id="studio-overview">
+      <div class="panel-head"><div><p class="eyebrow">RAGUNA / STUDIO 45</p><h2>Dashboard</h2></div>
+      <button class="btn small" id="refresh-library">LÀM MỚI</button></div>
+      <div class="studio-stats">
+        <div><small>Bộ sưu tập</small><strong id="stat-projects">—</strong><span id="stat-public"></span></div>
+        <div><small>Ảnh trong thư viện</small><strong id="stat-images">—</strong><span id="stat-used"></span></div>
+        <div><small>Dung lượng ảnh</small><strong id="stat-size">—</strong><span>assets/images</span></div>
+        <div><small>Lượt truy cập website</small><strong id="stat-visits">—</strong><a id="stat-ga" href="#analytics-panel">Cấu hình GA4 ↗</a></div>
+      </div>
+      <div class="studio-actions">
+        <button class="btn primary" id="open-library">MEDIA LIBRARY</button>
+        <button class="btn" id="open-batch">BULK UPLOAD ↑</button>
+        <button class="btn" id="open-drafts">BẢN NHÁP (0)</button>
+        <a class="btn small" href="#project-list">COLLECTIONS ↓</a>
+      </div>
+      <details class="traffic-import">
+        <summary>Nhập thống kê truy cập từ GA4</summary>
+        <p class="muted">Chọn báo cáo CSV theo ngày với hai cột Date và Sessions (Ngày và Phiên). Studio chỉ lưu tổng số phiên và khoảng ngày trên trình duyệt này.</p>
+        <input id="traffic-file" type="file" accept=".csv,text/csv" aria-label="Báo cáo phiên truy cập">
+        <button type="button" class="btn small" id="traffic-clear">BỎ BÁO CÁO</button>
+        <p role="status" id="traffic-info"></p>
+      </details>
+      <p id="studio-note" role="status" class="muted"></p>
+      <div id="batch-area" hidden>
+        <h3>Phân ảnh vào bộ sưu tập</h3>
+        <p class="muted">Chọn ảnh từ máy hoặc thư viện. Chọn bộ chung hoặc đổi riêng từng ảnh. Tệp gốc đưa lên repository công khai, kể cả khi bộ ảnh đang là bản nháp.</p>
+        <div class="studio-actions">
+          <input id="batch-files" aria-label="Chọn nhiều ảnh" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif">
+          <select id="batch-default" aria-label="Bộ chung"></select>
+          <button class="btn small" id="batch-apply">ÁP DỤNG TẤT CẢ</button>
+        </div>
+        <div id="batch-list"></div>
+        <div class="studio-actions"><button class="btn primary" id="batch-start">TẢI LÊN & LƯU</button><button class="btn" id="batch-cancel">ĐÓNG</button></div>
+        <p role="status" id="batch-status"></p>
+      </div>
+    </section>
+    <dialog id="media-box" class="studio-dialog" aria-labelledby="media-heading">
+      <div class="panel-head"><h2 id="media-heading">Media Library</h2><button class="btn small" data-dismiss>ĐÓNG ×</button></div>
+      <div class="studio-actions">
+        <input type="search" id="media-search" placeholder="Tìm tên ảnh hoặc bộ ảnh…" aria-label="Tìm ảnh">
+        <select id="media-filter" aria-label="Lọc theo bộ ảnh"></select>
+        <select id="media-sort" aria-label="Sắp xếp"><option value="name">Tên tệp</option><option value="size">Dung lượng lớn nhất</option></select>
+      </div>
+      <div class="studio-actions"><span id="media-total" role="status"></span><button class="btn small" id="media-all">CHỌN KẾT QUẢ</button><button class="btn small" id="media-clear">BỎ CHỌN</button><button id="media-assign" class="btn primary">THÊM VÀO BỘ ↗</button></div>
+      <div id="media-grid"></div>
+    </dialog>
+    <dialog class="studio-dialog" id="media-large"><button class="btn small" data-dismiss>ĐÓNG ×</button><img alt="" id="media-full"><p id="media-caption"></p></dialog>
+    <dialog class="studio-dialog" id="draft-box" aria-label="Bản nháp"><button class="btn small" data-dismiss>ĐÓNG ×</button><h2>Bản nháp trên máy</h2><p class="muted">Tự lưu nội dung và lựa chọn trong biểu mẫu trên trình duyệt này. Tệp ảnh chưa tải lên cần chọn lại. Khôi phục để xem và chỉnh sửa trước khi bấm lưu lên GitHub.</p><div id="draft-list"></div></dialog>
     <section class="panel v27-site-seo" id="site-seo-panel">
       <div class="panel-head"><div><p class="eyebrow">V27 / SEARCH VISIBILITY</p><h2>Website SEO & social identity</h2><p class="muted">Quản lý cách RAGUNA xuất hiện trên Google, Facebook, Zalo và các nền tảng chia sẻ liên kết.</p></div><span class="save-state" id="site-seo-state">CURRENT SETTINGS</span></div>
       <div class="v27-seo-grid">
@@ -285,5 +334,6 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=34.5"></script>
+<script src="studio45.js?v=45"></script>
+<script src="admin.js?v=45"></script>
 </body></html>
