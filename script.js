@@ -115,8 +115,49 @@ if (approachSettings) {
 // Shared interactions for RAGUNA Photography.
 const menuButton = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.topbar nav');
-menuButton?.addEventListener('click', () => { const open = nav.classList.toggle('open'); menuButton.setAttribute('aria-expanded', String(open)); });
-nav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => { nav.classList.remove('open'); menuButton?.setAttribute('aria-expanded', 'false'); }));
+if (menuButton && nav) {
+  const backdrop = document.createElement('button');
+  backdrop.type = 'button';
+  backdrop.className = 'mobile-menu-backdrop';
+  backdrop.setAttribute('aria-label', 'Close navigation menu');
+  backdrop.hidden = true;
+  document.body.appendChild(backdrop);
+  if (!menuButton.hasAttribute('aria-controls')) {
+    if (!nav.id) nav.id = 'raguna-main-navigation';
+    menuButton.setAttribute('aria-controls', nav.id);
+  }
+  const closeMenu = ({ restoreFocus = false } = {}) => {
+    nav.classList.remove('open');
+    backdrop.hidden = true;
+    menuButton.setAttribute('aria-expanded', 'false');
+    menuButton.setAttribute('aria-label', 'Open navigation menu');
+    menuButton.textContent = '☰';
+    document.body.classList.remove('mobile-menu-is-open');
+    if (restoreFocus) menuButton.focus();
+  };
+  const openMenu = () => {
+    nav.classList.add('open');
+    backdrop.hidden = false;
+    menuButton.setAttribute('aria-expanded', 'true');
+    menuButton.setAttribute('aria-label', 'Close navigation menu');
+    menuButton.textContent = '×';
+    document.body.classList.add('mobile-menu-is-open');
+    const firstLink = nav.querySelector('a');
+    if (firstLink && window.matchMedia('(max-width: 850px)').matches) firstLink.focus({ preventScroll: true });
+  };
+  menuButton.addEventListener('click', () => nav.classList.contains('open') ? closeMenu() : openMenu());
+  document.addEventListener('focusin', event => {
+    if (nav.classList.contains('open') && !nav.contains(event.target) && event.target !== menuButton) closeMenu();
+  });
+  backdrop.addEventListener('click', () => closeMenu({ restoreFocus: true }));
+  nav.querySelectorAll('a').forEach(link => link.addEventListener('click', () => closeMenu()));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('open')) closeMenu({ restoreFocus: true });
+  });
+  window.addEventListener('resize', () => {
+    if (!window.matchMedia('(max-width: 850px)').matches && nav.classList.contains('open')) closeMenu();
+  }, { passive: true });
+}
 
 const projectGrid = document.getElementById('project-grid');
 const allProjectData = Array.isArray(window.RAGUNA_PROJECTS) ? window.RAGUNA_PROJECTS : [];
@@ -132,10 +173,13 @@ if (projectGrid && projectData.length) {
     const count = document.getElementById('project-count'); if (count) count.textContent = `${String(visible.length).padStart(2,'0')} SELECTED PROJECTS`;
   };
   if (filterRoot) {
-    filterRoot.innerHTML = categories.map(category => `<button type="button" class="project-filter ${category === 'ALL' ? 'active' : ''}" data-category="${escapeText(category)}">${escapeText(category)}</button>`).join('');
+    filterRoot.innerHTML = categories.map(category => `<button type="button" class="project-filter ${category === 'ALL' ? 'active' : ''}" aria-pressed="${category === 'ALL'}" data-category="${escapeText(category)}" >${escapeText(category)}</button>`).join('');
     filterRoot.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
       activeCategory = button.dataset.category;
-      filterRoot.querySelectorAll('button').forEach(item => item.classList.toggle('active', item === button));
+      filterRoot.querySelectorAll('button').forEach(item => {
+        item.classList.toggle('active', item === button);
+        item.setAttribute('aria-pressed', String(item === button));
+      });
       renderProjects();
     }));
   }
@@ -245,7 +289,7 @@ if ('IntersectionObserver' in window) { const observer = new IntersectionObserve
       <label>YOUR NAME<input name="name" type="text" autocomplete="name" maxlength="100" placeholder="How should I call you?" required></label>
       <label>EMAIL ADDRESS<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required></label>
       <label>PROJECT TYPE<select name="project_type" required><option value="">Select a project type</option><option>Cosplay portrait session</option><option>Personal portrait</option><option>Event photography</option><option>Creative collaboration</option><option>Other</option></select></label>
-      <label>PREFERRED DATE<input name="preferred_date" type="date" min="${localToday}"><span class="date-flex"><input name="date_flexible" type="checkbox" value="Yes"><span>My date is flexible</span></span></label>
+      <div><label>PREFERRED DATE<input name="preferred_date" type="date" min="${localToday}"></label><label class="date-flex"><input name="date_flexible" type="checkbox" value="Yes"><span>My date is flexible</span></label></div>
       <label>LOCATION / EVENT VENUE<input name="location" type="text" maxlength="160" placeholder="City, venue or online"></label>
       <label>ESTIMATED BUDGET<select name="budget"><option value="">Prefer to discuss</option><option>Under 1,000,000 VND</option><option>1,000,000 – 3,000,000 VND</option><option>3,000,000 – 5,000,000 VND</option><option>5,000,000 – 10,000,000 VND</option><option>10,000,000+ VND</option></select></label>
       <label class="full">TELL ME ABOUT YOUR IDEA<textarea name="message" maxlength="3000" placeholder="Character, concept, number of people, mood, references, timeline..." required></textarea></label>

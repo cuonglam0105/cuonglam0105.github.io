@@ -141,7 +141,7 @@
     <img alt="Expanded project photograph" draggable="false">
    </div>
    <button class="lightbox-next" type="button" aria-label="Next photograph">→</button>
-   <div class="lightbox-bottombar"><span class="lightbox-caption">${escapeHTML(project.title)}</span><span class="lightbox-counter"></span><span class="lightbox-hint">← → NAVIGATE &nbsp; · &nbsp; SCROLL TO ZOOM &nbsp; · &nbsp; ESC CLOSE</span></div>`;
+   <div class="lightbox-bottombar"><span class="lightbox-caption">${escapeHTML(project.title)}</span><span class="lightbox-counter" role="status"></span><span class="lightbox-hint">← → NAVIGATE &nbsp; · &nbsp; SCROLL TO ZOOM &nbsp; · &nbsp; ESC CLOSE</span></div>`;
  }
  const lightImg = dialog?.querySelector('.lightbox-stage img');
  const counter = dialog?.querySelector('.lightbox-counter');

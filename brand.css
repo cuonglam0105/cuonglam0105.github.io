@@ -1,0 +1,35 @@
+/* RAGUNA Photography · V33 */
+.topbar .brand, .footer-bottom .brand, .detail-footer .brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: clamp(154px, 15vw, 192px);
+  min-height: 44px;
+  margin-inline: -18px;
+}
+.brand .raguna-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 1;
+  object-fit: contain;
+}
+.footer-bottom .brand, .detail-footer .brand {
+  width: 186px;
+  margin-inline: 0;
+}
+.topbar .brand:hover, footer .brand:hover {opacity: .85}
+.topbar .live-dot {background: var(--sand); box-shadow: 0 0 9px #c7b99b88}
+::selection {color: #10100f; background: #dfd1b4}
+@media (max-width: 850px) {
+  .topbar .brand {width: 156px}
+  .footer-bottom .brand, .detail-footer .brand {width: 144px}
+}
+.footer-bottom .raguna-logo {filter: brightness(.1)}
+footer.detail-footer {background: #10100f; color: #c7b99b; flex-wrap: wrap}
+@media (max-width: 850px) {
+  #contact > h2 {font-size: 11.5vw}
+  .portfolio-head h2 {font-size: min(15vw, 92px)}
+}
+@media (max-width: 560px) { .tools h2 {font-size: min(15vw, 72px)} .tools-grid {grid-template-columns: minmax(0, 1fr)} }

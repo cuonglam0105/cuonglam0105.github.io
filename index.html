@@ -3,20 +3,23 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10100f"><meta name="description" content="Raguna Photography — cinematic cosplay portraits and visual stories.">
-  <title>RAGUNA® — Photography Portfolio</title>
+  <title>RAGUNA Photography — Cinematic Portraits & Cosplay</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=29">
-  <link rel="stylesheet" href="inquiry.css?v=29.1">
+  <link rel="stylesheet" href="styles.css?v=31">
+  <link rel="stylesheet" href="inquiry.css?v=29.2">
+  <link rel="stylesheet" href="mobile-experience.css?v=32">
+  <link rel="icon" type="image/svg+xml" href="assets/brand/icon.svg">
+  <link rel="stylesheet" href="brand.css?v=33">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="./">RAGUNA<span>®</span></a>
+<a class="skip-link" href="#main-content">Skip to content</a><header class="topbar">
+  <a class="brand" href="./"><img class="raguna-logo" src="assets/brand/raguna.png" alt="RAGUNA Photography" width="192" height="64"></a>
   <nav aria-label="Main navigation"><a href="#approach">APPROACH</a><a href="#work">PORTFOLIO</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav>
   <div class="nav-right"><span class="live-dot"></span><span>AVAILABLE FOR CREATIVE WORK</span></div>
   <button class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
 </header>
-<main>
+<main id="main-content" tabindex="-1">
   <section class="hero" id="home">
     <div class="hero-meta"><span>PHOTOGRAPHY / VISUAL STORYTELLING</span><span>VIETNAM · EST. 2026</span></div>
     <div class="hero-center"><p class="mono eyebrow">A STUDY OF LIGHT, CHARACTER & EMOTION</p><h1>IMAGINE<span>.</span><br><i>CAPTURE.</i><br>FEEL<span>.</span></h1></div>
@@ -41,9 +44,9 @@
   <section class="portfolio section-shell" id="work">
     <div class="section-top"><span>02&nbsp; / &nbsp;PORTFOLIO</span><span>SELECTED WORK · 2026</span></div>
     <div class="portfolio-head"><div><p class="mono eyebrow">// MY WORKS</p><h2>Selected<br><em>frames.</em></h2></div><div class="portfolio-intro"><p>A collection of characters, colors and fleeting moments — captured with a cinematic eye.</p><span class="mono">COSPLAY / PORTRAIT / EDITORIAL</span></div></div>
-    <div class="project-filters" id="project-filters" aria-label="Filter projects"></div>
+    <div class="project-filters" role="group" id="project-filters" aria-label="Filter projects"></div>
     <div class="project-grid project-grid-editorial" id="project-grid" aria-live="polite"></div>
-    <div class="portfolio-end"><span class="mono" id="project-count">08 SELECTED PROJECTS</span><a href="#contact">HAVE A STORY IN MIND? <b>↗</b></a></div>
+    <div class="portfolio-end"><span class="mono" id="project-count" role="status">08 SELECTED PROJECTS</span><a href="#contact">HAVE A STORY IN MIND? <b>↗</b></a></div>
   </section>
 
   <section class="about section-shell" id="about">
@@ -70,13 +73,14 @@
         </a>
       </div>
     </div>
-    <div class="footer-bottom"><a class="brand" href="./">RAGUNA<span>®</span></a><span>PHOTOGRAPHER / VISUAL STORYTELLER</span><a href="#home">BACK TO TOP ↑</a><span>© 2026 RAGUNA</span></div></footer>
+    <div class="footer-bottom"><a class="brand" href="./"><img class="raguna-logo" src="assets/brand/raguna.png" alt="RAGUNA Photography" width="192" height="64"></a><span>PHOTOGRAPHER / VISUAL STORYTELLER</span><a href="#home">BACK TO TOP ↑</a><span>© 2026 RAGUNA</span></div></footer>
 </main>
 <dialog class="home-lightbox" id="home-lightbox" aria-label="Project photograph viewer">
   <button type="button" class="home-lightbox-close" aria-label="Close">×</button>
   <button type="button" class="home-lightbox-prev" aria-label="Previous photograph">←</button>
-  <figure><img alt="Selected RAGUNA photograph"><figcaption><span class="home-lightbox-title"></span><span class="home-lightbox-count"></span></figcaption></figure>
+  <figure><img alt="Selected RAGUNA photograph"><figcaption><span class="home-lightbox-title"></span><span class="home-lightbox-count" role="status"></span></figcaption></figure>
   <button type="button" class="home-lightbox-next" aria-label="Next photograph">→</button>
 </dialog>
-<script src="projects.js"></script><script src="site-settings.js"></script><script src="script.js?v=29"></script>
+<script src="image-delivery.js?v=30" defer></script>
+<script src="projects.js"></script><script src="site-settings.js"></script><script src="script.js?v=32"></script>
 </body></html>
