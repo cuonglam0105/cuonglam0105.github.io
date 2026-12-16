@@ -7,7 +7,7 @@
 <title>RAGUNA — Studio Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css">
+<link rel="stylesheet" href="admin.css?v=29">
 </head>
 <body>
 <header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / PRIVATE WORKSPACE</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
@@ -87,6 +87,23 @@
       </div>
       <div class="v28-event-catalog"><p class="eyebrow">EVENTS SENT TO GA4</p><div><span><b>page_view</b><small>Mỗi lần mở trang</small></span><span><b>project_view</b><small>Trang project được xem</small></span><span><b>project_click</b><small>Click project từ portfolio</small></span><span><b>lightbox_open</b><small>Mở ảnh fullscreen</small></span><span><b>contact_click</b><small>Click liên hệ</small></span><span><b>social_click</b><small>Click TikTok / Facebook / website</small></span></div></div>
       <p class="v28-privacy-note"><b>Privacy note:</b> GA4 có thể sử dụng cookie và thu thập dữ liệu truy cập theo cấu hình Google Analytics. Hãy cập nhật thông báo quyền riêng tư/cookie phù hợp trước khi bật tracking. Không gửi tên, email, số điện thoại hoặc dữ liệu cá nhân vào event parameters.</p>
+    </section>
+    <section class="panel v29-inquiry-panel" id="inquiry-panel">
+      <div class="panel-head"><div><p class="eyebrow">V29 / CLIENT EXPERIENCE</p><h2>Client inquiry & booking</h2><p class="muted">Thiết lập form yêu cầu chụp ảnh. Khách gửi brief trực tiếp từ website; anh nhận thông tin qua Formspree và email notification.</p></div><span class="save-state" id="inquiry-save-state">NOT CONFIGURED</span></div>
+      <div class="v29-inquiry-grid">
+        <div class="v29-inquiry-fields">
+          <label class="v28-enable-toggle"><input id="inquiry-enabled" type="checkbox"><span><b>Enable project inquiry form</b><small>Hiển thị form booking ở cuối homepage. Form chỉ nhận yêu cầu, lịch chụp chưa được xác nhận cho đến khi anh phản hồi.</small></span></label>
+          <label>Formspree endpoint URL<input id="inquiry-endpoint" type="url" inputmode="url" placeholder="https://formspree.io/f/xxxxxxxx"></label>
+          <p class="hint">Tạo form tại Formspree, copy endpoint dạng https://formspree.io/f/xxxxxxx rồi dán vào đây. Formspree xử lý và lưu submission; GitHub Pages không có backend để lưu form riêng.</p>
+          <label>Form heading<input id="inquiry-heading" maxlength="100" placeholder="Tell me about your project."></label>
+          <label>Introduction<textarea id="inquiry-description" rows="3" maxlength="320" placeholder="Share a few details about the character, concept or event..."></textarea></label>
+          <div class="form-grid"><label>Availability note<input id="inquiry-availability" maxlength="80" placeholder="OPEN FOR SELECTED PROJECTS"></label><label>Expected response time<input id="inquiry-response-time" maxlength="80" placeholder="Usually replies within 2–3 days"></label></div>
+          <div class="actions"><button type="button" id="save-inquiry" class="btn primary">SAVE INQUIRY SETTINGS ↗</button></div>
+          <p class="hint" id="inquiry-save-result">Form đang tắt. Kết nối Formspree endpoint trước khi bật nhận yêu cầu.</p>
+        </div>
+        <aside class="v29-inquiry-side"><p class="eyebrow">CLIENT FORM PREVIEW</p><div class="v29-preview-card"><span class="v29-preview-status" id="inquiry-preview-status">FORM DISABLED</span><h3 id="inquiry-preview-heading">Tell me about your project.</h3><p id="inquiry-preview-description">Share a few details about the character, concept or event.</p><div class="v29-preview-fields"><i>YOUR NAME</i><i>EMAIL ADDRESS</i><i>PROJECT TYPE</i><i>PREFERRED DATE</i><i>PROJECT DETAILS</i></div><small id="inquiry-preview-response">Usually replies within 2–3 days</small></div><p class="hint">Submissions được quản lý trong Formspree Dashboard. Anh có thể bật email notification tại Formspree để nhận thông báo khi có khách gửi yêu cầu.</p><a class="btn secondary v29-formspree-link" href="https://formspree.io/" target="_blank" rel="noopener noreferrer">OPEN FORMSPREE ↗</a></aside>
+      </div>
+      <div class="v29-inquiry-notice"><b>Important:</b> Đây là inquiry / booking request, không phải hệ thống đặt lịch realtime. Form không tự xác nhận slot, không thu tiền và không đồng bộ lịch Google Calendar. Anh cần xác nhận ngày giờ với khách qua email trước khi xem booking là confirmed.</div>
     </section>
     <section class="panel hero-settings-panel">
       <div class="panel-head"><div><p class="eyebrow">02 / HOMEPAGE HERO</p><h2>Hero cover image</h2><p class="muted">Chọn ảnh nền lớn phía sau dòng chữ “IMAGINE. CAPTURE. FEEL.” trên homepage.</p></div><span class="save-state" id="hero-save-state">CURRENT COVER</span></div>
@@ -256,5 +273,5 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=28"></script>
+<script src="admin.js?v=29"></script>
 </body></html>

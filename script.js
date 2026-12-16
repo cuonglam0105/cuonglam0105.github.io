@@ -207,6 +207,7 @@ if ('IntersectionObserver' in window) { const observer = new IntersectionObserve
       const contactLink = event.target.closest('a[href^="mailto:"], a[href^="tel:"], .contact-cta');
       if (contactLink && config.trackContact !== false) send('contact_click', { contact_method:contactLink.href?.startsWith('mailto:') ? 'email' : contactLink.href?.startsWith('tel:') ? 'phone' : 'contact_link' });
     }, { passive:true });
+    document.addEventListener('raguna:inquiry-success',()=>{if(config.trackContact!==false)send('inquiry_submit',{form_name:'homepage_project_inquiry'});});
   };
   if (window.RAGUNA_SITE_SETTINGS) { start(); return; }
   const onProjectPage = /\/work\//.test(location.pathname);
@@ -215,4 +216,68 @@ if ('IntersectionObserver' in window) { const observer = new IntersectionObserve
   settingsScript.onload = start;
   settingsScript.onerror = () => {};
   document.head.appendChild(settingsScript);
+})();
+
+
+/* RAGUNA V29 — Client inquiry & booking request form.
+   GitHub Pages is static: submissions are delivered to the configured Formspree endpoint. */
+(() => {
+  const config = window.RAGUNA_SITE_SETTINGS?.inquiry || {};
+  const endpoint = String(config.endpoint || '').trim();
+  const enabled = config.enabled === true && /^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/.test(endpoint);
+  if (!enabled) return;
+  const footer = document.querySelector('footer#contact');
+  if (!footer || footer.querySelector('.client-inquiry')) return;
+
+  const section = document.createElement('section');
+  section.className = 'client-inquiry';
+  section.setAttribute('aria-labelledby','inquiry-title');
+  const safe = value => String(value || '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const heading = safe(config.heading || 'Tell me about your project.');
+  const description = safe(config.description || 'Share a few details about the character, concept or event.');
+  const availability = safe(config.availability || 'OPEN FOR SELECTED PROJECTS');
+  const responseTime = safe(config.responseTime || 'Usually replies within 2–3 days');
+  const today = new Date();
+  const localToday = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+  section.innerHTML = `
+    <div class="inquiry-intro"><span class="inquiry-status">${availability}</span><h3 id="inquiry-title">${heading}</h3><p>${description}</p><small class="inquiry-response">${responseTime}</small></div>
+    <form class="inquiry-form" action="${endpoint}" method="POST" novalidate>
+      <label>YOUR NAME<input name="name" type="text" autocomplete="name" maxlength="100" placeholder="How should I call you?" required></label>
+      <label>EMAIL ADDRESS<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com" required></label>
+      <label>PROJECT TYPE<select name="project_type" required><option value="">Select a project type</option><option>Cosplay portrait session</option><option>Personal portrait</option><option>Event photography</option><option>Creative collaboration</option><option>Other</option></select></label>
+      <label>PREFERRED DATE<input name="preferred_date" type="date" min="${localToday}"><span class="date-flex"><input name="date_flexible" type="checkbox" value="Yes"><span>My date is flexible</span></span></label>
+      <label>LOCATION / EVENT VENUE<input name="location" type="text" maxlength="160" placeholder="City, venue or online"></label>
+      <label>ESTIMATED BUDGET<select name="budget"><option value="">Prefer to discuss</option><option>Under 1,000,000 VND</option><option>1,000,000 – 3,000,000 VND</option><option>3,000,000 – 5,000,000 VND</option><option>5,000,000 – 10,000,000 VND</option><option>10,000,000+ VND</option></select></label>
+      <label class="full">TELL ME ABOUT YOUR IDEA<textarea name="message" maxlength="3000" placeholder="Character, concept, number of people, mood, references, timeline..." required></textarea></label>
+      <label class="inquiry-honeypot" aria-hidden="true">Leave this field empty<input name="_gotcha" type="text" tabindex="-1" autocomplete="off"></label>
+      <input type="hidden" name="_subject" value="New photography inquiry — RAGUNA">
+      <input type="hidden" name="source_page" value="Homepage inquiry form">
+      <label class="privacy-check"><input name="privacy_consent" type="checkbox" value="Agreed" required><span>I agree that Raguna may use these details to respond to my inquiry. My request is not a confirmed booking until the date and details are agreed by email.</span></label>
+      <button class="inquiry-submit" type="submit"><span>SEND PROJECT INQUIRY</span><b>↗</b></button>
+      <p class="inquiry-feedback" role="status" aria-live="polite"></p>
+    </form>`;
+  const contactCta = footer.querySelector('.contact-cta');
+  if (contactCta) footer.insertBefore(section, contactCta); else footer.appendChild(section);
+
+  const form = section.querySelector('form');
+  const feedback = form.querySelector('.inquiry-feedback');
+  const submit = form.querySelector('.inquiry-submit');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    feedback.textContent = '';feedback.classList.remove('is-error');
+    const required = [...form.querySelectorAll('[required]')];
+    let firstInvalid = null;
+    required.forEach(field => {const valid=field.type==='checkbox'?field.checked:field.checkValidity();field.setAttribute('aria-invalid',String(!valid));if(!valid&&!firstInvalid)firstInvalid=field;});
+    if(firstInvalid){feedback.textContent='Please complete the required fields and check your email address.';feedback.classList.add('is-error');firstInvalid.focus();return;}
+    if(form.elements._gotcha.value){feedback.textContent='Your inquiry could not be submitted.';feedback.classList.add('is-error');return;}
+    submit.disabled=true;submit.querySelector('span').textContent='SENDING…';
+    try{
+      const response=await fetch(endpoint,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}});
+      if(!response.ok){let message='Please try again in a moment.';try{const data=await response.json();if(data.errors?.length)message=data.errors.map(item=>item.message).join(' ');}catch(_){}throw new Error(message);}
+      form.reset();feedback.textContent='Thank you — your inquiry has been sent. I will get back to you as soon as I can.';
+      document.dispatchEvent(new CustomEvent('raguna:inquiry-success'));
+    }catch(error){feedback.textContent=`We couldn't send your inquiry. ${error.message||'Please try again or contact Raguna directly.'}`;feedback.classList.add('is-error');}
+    finally{submit.disabled=false;submit.querySelector('span').textContent='SEND PROJECT INQUIRY';}
+  });
+  form.querySelectorAll('[required]').forEach(field=>field.addEventListener('input',()=>field.removeAttribute('aria-invalid')));
 })();
