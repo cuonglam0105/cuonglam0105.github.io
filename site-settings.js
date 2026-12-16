@@ -58,6 +58,31 @@ window.RAGUNA_SITE_SETTINGS = {
       "photo-03.webp"
     ]
   },
+  "seo": {
+    "title": "RAGUNA Photography — Cinematic Cosplay Portraits",
+    "description": "RAGUNA Photography — cinematic cosplay portraits, character studies and visual storytelling by Raguna.",
+    "url": "https://cuonglam0105.github.io/",
+    "author": "Raguna",
+    "keywords": "cosplay photography, cinematic portrait, cosplay portrait, Raguna Photography",
+    "indexing": true,
+    "image": "",
+    "verification": ""
+  },
+  "analytics": {
+    "enabled": false,
+    "measurementId": "",
+    "trackProject": true,
+    "trackLightbox": true,
+    "trackContact": true
+  },
+  "inquiry": {
+    "enabled": true,
+    "endpoint": "https://formspree.io/f/mwlbqlpe",
+    "heading": "Tell me about your project.",
+    "description": "Share a few details about the character, concept or event. I will get back to you to discuss the next steps.",
+    "availability": "OPEN FOR SELECTED PROJECTS",
+    "responseTime": "Usually replies within 2–3 days"
+  },
   "tools": {
     "sectionLabel": "04 / TOOLS & PROCESS",
     "kicker": "THE CREATIVE KIT",
