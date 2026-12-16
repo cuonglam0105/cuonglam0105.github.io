@@ -318,7 +318,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "COSPLAY FESTIVAL",
     "category": "COSPLAY FESTIVAL",
     "story": "Turquoise braids and a painted fan set against the lights of the square.",
-    "cover": "festival-f9626a77d75b328c.png",
+    "cover": "festival-7a523c1545479522.png",
     "images": [
       "festival-f9626a77d75b328c.png",
       "festival-73cf7394cb622e45.png",
@@ -328,7 +328,23 @@ window.RAGUNA_PROJECTS = [
     "status": "published",
     "published": true,
     "featured": false,
-    "archived": false
+    "archived": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "journalTitle": "",
+    "journalBody": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "under-the-streetlights",
