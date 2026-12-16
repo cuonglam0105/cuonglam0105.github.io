@@ -256,23 +256,6 @@ window.RAGUNA_PROJECTS = [
     "seoImageAlt": ""
   },
   {
-    "slug": "midnight-parasol",
-    "number": "10",
-    "title": "Midnight Parasol",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "A violet parasol and silver hair beneath a canopy of lights.",
-    "cover": "festival-04f3598545a8952e.png",
-    "images": [
-      "festival-04f3598545a8952e.png",
-      "festival-8a7c5bbef3314f12.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
-  },
-  {
     "slug": "petal-crowns",
     "number": "11",
     "title": "Petal Crowns",
