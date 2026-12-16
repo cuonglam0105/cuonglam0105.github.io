@@ -1,0 +1,63 @@
+.topbar .nav-right {display:none}
+.visitor-tools,.share-links {display:flex;align-items:center;gap:10px}
+.visitor-tools button,.cinema-toggle,.share-links a,.share-links button,.shelf-close {
+ font:12px var(--mono);color:var(--ink);background:transparent;cursor:pointer;border:1px solid #ffffff42;
+ padding:10px 13px;min-height:40px;text-decoration:none
+}
+.visitor-tools button:hover,.share-links :is(a,button):hover,.cinema-toggle:hover {background:var(--sand);color:#111}
+.visitor-tools .open-shelf {font-size:16px;padding:7px 11px}
+.share-links {margin:0 0 32px;flex-wrap:wrap}
+.share-links span {margin-right:10px;color:var(--sand)}
+.detail-frame,.detail-hero,.favorite-tile {position:relative}
+.photo-heart {background:#10100fc9;border:1px solid #ffffff70;color:white;cursor:pointer;border-radius:50%;font:24px/1 sans-serif;width:42px;height:42px}
+:not(.lightbox-tools)>.photo-heart {position:absolute;right:12px;top:12px;z-index:2}
+button.photo-heart[aria-pressed=true] {color:#ff958d;background:#171715}
+.favorite-shelf {background:#171715;color:var(--ink);border:1px solid #ffffff30;width:min(960px,94vw);max-height:88dvh;margin:auto;padding:clamp(16px,4vw,48px)}
+.favorite-shelf::backdrop {background:#000b}
+.favorite-shelf h2{font:700 clamp(28px,5vw,56px) Manrope,sans-serif;letter-spacing:-.05em}
+.favorite-shelf p {margin:12px 0 26px;color:#cac3b6}
+.shelf-close{float:right;font-size:20px}
+.favorite-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:22px}
+.favorite-tile img {width:100%;height:clamp(220px,34vh,440px);object-fit:contain;display:block;background:#111;margin-bottom:8px}
+.visitor-message {position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#171715;z-index:2000;padding:14px 24px}
+html:has(.favorite-shelf[open]){overflow:hidden}
+.hero:has(.cinema)::before {display:none}
+.cinema {position:absolute;inset:0;background:center 38%/cover no-repeat;opacity:0;pointer-events:none;transition:opacity 1.6s ease;mask-image:linear-gradient(90deg,#0003,#000 78%)}
+.cinema.active {opacity:.6;animation:slowZoom 9s linear forwards}
+@keyframes slowZoom {from{transform:scale(1)}to{transform:scale(1.065)}}
+.hero.paused .cinema {animation-play-state:paused}
+.hero .hero-bottom {z-index:2}
+.hero .cinema-toggle {background:#13131099;font-size:10px;white-space:nowrap}
+.hero-bottom .side-note {display:none}
+.detail-gallery .detail-gallery-grid {display:block;columns:2;column-gap:2.4vw}
+.detail-gallery-grid:has(> :only-child){columns:1}
+.detail-gallery .detail-frame {break-inside:avoid;display:inline-block;width:100%;margin:0 0 32px;vertical-align:top}
+.detail-gallery .detail-frame img {height:auto;max-height:none;aspect-ratio:auto}
+#project-grid {grid-template-columns:repeat(3,minmax(0,1fr));row-gap:36px}
+#project-grid.masonry-ready {grid-auto-rows:4px;row-gap:0}
+#project-grid .project {grid-column:auto;align-self:start;cursor:pointer}
+#project-grid .project img {height:auto;aspect-ratio:auto 4/5}
+html[lang=vi] .hero h1 {font-size:min(11.5vw,155px);line-height:1.12}
+html[lang=vi] :is(.intro,.portfolio,.tools,.about,.journal,#contact)>h2,html[lang=vi] .section-shell h2 {line-height:1.14;font-size:min(8.4vw,112px);overflow-wrap:anywhere}
+html[lang=vi] .topbar nav {gap:1.6vw}
+@media(max-width:1000px){.topbar nav{gap:14px}.topbar nav a{letter-spacing:0}.visitor-tools{gap:5px}}
+@media(max-width:850px){
+ .visitor-tools {margin-left:auto;margin-right:10px}
+ .visitor-tools button,.visitor-tools .open-shelf {padding:6px 9px}
+ #project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ .hero-bottom .scroll-cue{display:none}
+ .detail-gallery .detail-gallery-grid {columns:1}
+ .share-links span {width:100%}
+ .share-links :is(a,button){font-size:11px;padding:10px}
+ html[lang=vi] .hero h1 {font-size:14vw}
+ html[lang=vi] .section-shell h2 {font-size:11vw}
+ #project-grid{grid-template-columns:minmax(0,1fr)}
+ .topbar .brand{width:134px}
+}
+@media(prefers-reduced-motion:reduce){.cinema.active{animation:none}.cinema{transition:none}}
+
+html[lang=vi] .hero h1 {letter-spacing:-.07em}
+html[lang=vi] .inquiry-intro h3 {line-height:1.2}
+@media(max-width:380px){.lightbox-brand{display:none}.lightbox-tools{margin:auto}}

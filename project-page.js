@@ -171,6 +171,7 @@
   const caption = dialog.querySelector('.lightbox-caption');
   if (caption) caption.textContent = `${project.title}  /  ${fileName}`;
   counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(allPhotos.length).padStart(2, '0')}`;
+  dialog.dispatchEvent(new CustomEvent('framechange',{detail:allPhotos[current]}));
   if (!dialog.open) dialog.showModal();
  };
  dialog?.querySelector('.lightbox-close')?.addEventListener('click', () => dialog.close());
