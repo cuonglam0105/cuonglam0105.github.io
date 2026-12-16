@@ -51,11 +51,15 @@ window.RAGUNA_SITE_SETTINGS = {
       }
     ],
     "filmstrip": [
+      "1797311350157-1-76f90570-dd38-4f12-9c15-5fb48d68c8f5-masked.png",
+      "1797320346410-2-66b90d87-bc8d307a-dfa9-4356-b21a-56e88bb781e3-masked.png",
+      "1797320357559-5-e2de7dcf-41083682-6630-47d7-86bb-00a9050f3e39-masked.png",
       "photo-01.webp",
+      "photo-03.webp",
       "photo-05.webp",
+      "photo-06.webp",
       "photo-08.webp",
-      "photo-11.webp",
-      "photo-03.webp"
+      "photo-11.webp"
     ]
   },
   "seo": {
