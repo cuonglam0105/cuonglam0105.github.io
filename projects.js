@@ -197,20 +197,6 @@ window.RAGUNA_PROJECTS = [
     "seoImageAlt": ""
   },
   {
-    "slug": "red-reverie",
-    "number": "07",
-    "title": "Red Reverie",
-    "subtitle": "WARM CINEMA",
-    "category": "COSPLAY PHOTOGRAPHY",
-    "story": "A vivid red costume portrait with warm backlight and a rich cinematic color palette.",
-    "cover": "photo-07.webp",
-    "images": [
-      "photo-07.webp"
-    ],
-    "status": "published",
-    "featured": false
-  },
-  {
     "slug": "blue-hour",
     "number": "08",
     "title": "Hatsune Miku",
