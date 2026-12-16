@@ -72,8 +72,8 @@ window.RAGUNA_PROJECTS = [
   {
     "slug": "after-dark",
     "number": "03",
-    "title": "After Dark",
-    "subtitle": "CINEMATIC PORTRAIT",
+    "title": "Unknow 2",
+    "subtitle": "Unknow 2",
     "category": "CINEMATIC PORTRAIT",
     "story": "A cinematic portrait surrounded by the energy and lights of the city after dark.",
     "cover": "photo-03.webp",
@@ -81,7 +81,23 @@ window.RAGUNA_PROJECTS = [
       "photo-03.webp"
     ],
     "status": "published",
-    "featured": false
+    "featured": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "published": true,
+    "archived": false,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "a-quiet-moment",
