@@ -106,7 +106,7 @@ window.RAGUNA_PROJECTS = [
     "number": "04",
     "title": "A Quiet Moment",
     "subtitle": "COSPLAY STORYTELLING",
-    "category": "COSPLAY STORYTELLING",
+    "category": "COSPLAY FESTIVAL",
     "story": "An intimate character moment told through expression, gesture and soft cinematic light.",
     "cover": "photo-04.webp",
     "images": [
@@ -114,7 +114,23 @@ window.RAGUNA_PROJECTS = [
       "photo-11.webp"
     ],
     "status": "published",
-    "featured": false
+    "featured": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "published": true,
+    "archived": false,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "crimson-veil",
