@@ -227,7 +227,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "COSPLAY FESTIVAL",
     "category": "COSPLAY FESTIVAL",
     "story": "A pink satin dress catches the last light as the festival signs begin to glow.",
-    "cover": "festival-fbdfec0e571ad51f.png",
+    "cover": "festival-6cbeaec5ec0228b1.png",
     "images": [
       "festival-fbdfec0e571ad51f.png",
       "festival-ecea9f9c4846e44f.png",
@@ -237,7 +237,23 @@ window.RAGUNA_PROJECTS = [
     "status": "published",
     "published": true,
     "featured": false,
-    "archived": false
+    "archived": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "journalTitle": "",
+    "journalBody": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "midnight-parasol",
