@@ -280,7 +280,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "COSPLAY FESTIVAL",
     "category": "COSPLAY FESTIVAL",
     "story": "Copper curls and a wide straw brim against the warmth of the evening crowd.",
-    "cover": "festival-963bf915a4be0a04.png",
+    "cover": "festival-dc17a24ccec9be49.png",
     "images": [
       "festival-963bf915a4be0a04.png",
       "festival-e6889fc5db60ce2b.png",
@@ -290,7 +290,23 @@ window.RAGUNA_PROJECTS = [
     "status": "published",
     "published": true,
     "featured": false,
-    "archived": false
+    "archived": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "journalTitle": "",
+    "journalBody": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "golden-ribbons",
