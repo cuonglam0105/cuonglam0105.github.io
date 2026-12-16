@@ -39,7 +39,7 @@ window.RAGUNA_PROJECTS = [
     "number": "02",
     "title": "Unknow",
     "subtitle": "Unknow",
-    "category": "COSPLAY PHOTOGRAPHY",
+    "category": "COSPLAY FESTIVAL",
     "story": "A warm portrait study built around gentle expressions, soft highlights and golden ambient light.",
     "cover": "photo-02.webp",
     "images": [
