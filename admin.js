@@ -31,9 +31,28 @@ async function loadProjects(){
   return f;
 }
 async function saveCatalog(message='Update portfolio projects'){
-  const f=await getFile('projects.js');
   const text='window.RAGUNA_PROJECTS = '+JSON.stringify(projects,null,2)+';\n';
-  await putFile('projects.js',text,message,f.sha);
+  let lastError;
+  // GitHub can reject an update when another Studio Manager tab/session
+  // commits projects.js between the SHA lookup and the PUT request.
+  // Re-read the latest SHA and retry a few times instead of failing immediately.
+  for(let attempt=1;attempt<=3;attempt++){
+    try{
+      const latest=await getFile('projects.js');
+      await putFile('projects.js',text,message,latest.sha);
+      return;
+    }catch(e){
+      lastError=e;
+      const messageText=String(e?.message||e).toLowerCase();
+      const isShaConflict=messageText.includes('does not match') ||
+        messageText.includes('sha') ||
+        messageText.includes('409') ||
+        messageText.includes('422');
+      if(!isShaConflict || attempt===3) throw e;
+      await new Promise(resolve=>setTimeout(resolve,350*attempt));
+    }
+  }
+  throw lastError||new Error('Không thể cập nhật projects.js sau nhiều lần thử.');
 }
 async function loadSiteSettings(){
   try{
