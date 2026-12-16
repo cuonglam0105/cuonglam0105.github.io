@@ -262,6 +262,19 @@ if ('IntersectionObserver' in window) { const observer = new IntersectionObserve
   const form = section.querySelector('form');
   const feedback = form.querySelector('.inquiry-feedback');
   const submit = form.querySelector('.inquiry-submit');
+  const successDialog = document.createElement('dialog');
+  successDialog.className = 'inquiry-success-dialog';
+  successDialog.setAttribute('aria-labelledby','inquiry-success-title');
+  successDialog.innerHTML = `
+    <div class="inquiry-success-inner">
+      <span class="inquiry-success-kicker">RAGUNA / INQUIRY RECEIVED</span>
+      <h3 id="inquiry-success-title">Thank you.<br>Your story starts here.</h3>
+      <p>Your project inquiry has been sent successfully. I’ll review the details and get back to you as soon as I can.</p>
+      <button class="inquiry-success-close" type="button"><span>BACK TO PORTFOLIO</span><b aria-hidden="true">↗</b></button>
+    </div>`;
+  document.body.appendChild(successDialog);
+  successDialog.querySelector('.inquiry-success-close').addEventListener('click',()=>successDialog.close());
+  successDialog.addEventListener('click',event=>{if(event.target===successDialog)successDialog.close();});
   form.addEventListener('submit', async event => {
     event.preventDefault();
     feedback.textContent = '';feedback.classList.remove('is-error');
@@ -274,7 +287,10 @@ if ('IntersectionObserver' in window) { const observer = new IntersectionObserve
     try{
       const response=await fetch(endpoint,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}});
       if(!response.ok){let message='Please try again in a moment.';try{const data=await response.json();if(data.errors?.length)message=data.errors.map(item=>item.message).join(' ');}catch(_){}throw new Error(message);}
-      form.reset();feedback.textContent='Thank you — your inquiry has been sent. I will get back to you as soon as I can.';
+      form.reset();
+      feedback.textContent='Your inquiry has been sent successfully.';
+      if(typeof successDialog.showModal==='function') successDialog.showModal();
+      else window.alert('Your project inquiry has been sent successfully. Thank you!');
       document.dispatchEvent(new CustomEvent('raguna:inquiry-success'));
     }catch(error){feedback.textContent=`We couldn't send your inquiry. ${error.message||'Please try again or contact Raguna directly.'}`;feedback.classList.add('is-error');}
     finally{submit.disabled=false;submit.querySelector('span').textContent='SEND PROJECT INQUIRY';}

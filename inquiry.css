@@ -34,3 +34,27 @@
 @media(max-width:760px){.client-inquiry{grid-template-columns:1fr;margin-top:42px;gap:22px;padding:28px 24px}.inquiry-intro{padding-top:24px}.inquiry-response{margin-top:22px;padding-top:0}.inquiry-form{padding-top:4px}}
 @media(max-width:520px){.inquiry-form{grid-template-columns:1fr;gap:16px}.inquiry-form label.full,.inquiry-form .privacy-check,.inquiry-submit,.inquiry-feedback{grid-column:1}.client-inquiry{padding:25px 18px;margin-top:34px}.client-inquiry:after{right:18px;top:18px;font-size:7px}.inquiry-intro h3{font-size:36px}.inquiry-status{margin-bottom:20px}.inquiry-form input,.inquiry-form select,.inquiry-form textarea{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.inquiry-form input,.inquiry-form select,.inquiry-form textarea,.inquiry-submit{transition:none}}
+
+
+/* V29.2 — align preferred date control with the neighboring project-type control */
+.inquiry-form label:has(> input[type="date"]) > input[type="date"]{
+  margin-top:6px;
+}
+.inquiry-form label:has(> input[type="date"]) > .date-flex{
+  margin-top:9px;
+}
+
+/* Successful inquiry confirmation dialog */
+.inquiry-success-dialog{
+  width:min(560px,calc(100vw - 36px));max-width:none;padding:0;border:1px solid #766c53;
+  background:#171715;color:#eeeae1;box-shadow:0 24px 90px #0009;
+}
+.inquiry-success-dialog::backdrop{background:#080807c9;backdrop-filter:blur(5px)}
+.inquiry-success-inner{padding:clamp(28px,5vw,48px);position:relative}
+.inquiry-success-kicker{display:inline-block;margin:0 0 22px;padding:8px 10px;border:1px solid #766c53;color:#d5c7a2;font:8px var(--mono);letter-spacing:.14em;text-transform:uppercase}
+.inquiry-success-inner h3{margin:0 0 14px;color:#f2efe8;font:700 clamp(30px,5vw,44px)/1 Manrope,sans-serif;letter-spacing:-.055em}
+.inquiry-success-inner p{margin:0;color:#aaa69b;font:13px/1.8 'DM Sans',sans-serif;max-width:440px}
+.inquiry-success-close{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:30px;padding:16px 18px;border:1px solid #c9b995;background:#c9b995;color:#171715;cursor:pointer;font:9px var(--mono);letter-spacing:.13em;text-transform:uppercase}
+.inquiry-success-close:hover{background:#eee7d6;border-color:#eee7d6}
+.inquiry-success-close:focus-visible{outline:2px solid #eee7d6;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){.inquiry-success-dialog::backdrop{backdrop-filter:none}}
