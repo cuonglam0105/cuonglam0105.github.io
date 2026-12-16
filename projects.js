@@ -325,22 +325,6 @@ window.RAGUNA_PROJECTS = [
     "archived": false
   },
   {
-    "slug": "scarlet-fan",
-    "number": "15",
-    "title": "Scarlet Fan",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "A red fan echoes the blossoms in a floral crown.",
-    "cover": "festival-b5798329e1d38193.png",
-    "images": [
-      "festival-b5798329e1d38193.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
-  },
-  {
     "slug": "golden-ribbons",
     "number": "16",
     "title": "Golden Ribbons",
