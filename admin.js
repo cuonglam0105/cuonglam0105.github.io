@@ -442,6 +442,18 @@ bindSettings('save-portfolio',async current=>{
 function approachDefaults(){
  return {sectionLabel:'01 / THE APPROACH',kicker:'THREE ELEMENTS',eyebrow:'// THE PHOTOGRAPHER',titleLine1:'More than a frame.',titleLine2:'A world to feel.',description:"I use light, color and composition to translate a character's presence into a visual story. Every photograph is a small world of its own.",cards:[{label:'01 / LIGHT',title:'Shape the light.',description:'Finding the balance between highlights, shadows and atmosphere.',image:'photo-03.webp'},{label:'02 / CHARACTER',title:'Honor the character.',description:'Keeping the details, expression and personality in focus.',image:'photo-02.webp'},{label:'03 / EMOTION',title:'Keep the feeling.',description:'Turning a passing moment into an image worth returning to.',image:'photo-04.webp'}],filmstrip:['photo-01.webp','photo-05.webp','photo-08.webp','photo-11.webp','photo-03.webp']};
 }
+function previewApproachImage(select){
+ const box=$(select.id+'-preview');
+ const file=select.value;
+ if(!file){box.textContent='Chưa chọn ảnh';return;}
+ const photo=new Image();
+ photo.alt='Ảnh đã chọn: '+file;
+ photo.onerror=()=>{
+   if(photo.parentNode===box) box.textContent='Chưa tải được ảnh. Hãy kiểm tra lại tệp đã chọn.';
+ };
+ box.replaceChildren(photo);
+ photo.src=localPreviewUrls[file] || 'assets/images/'+encodeURIComponent(file);
+}
 function renderApproachSettings(){
  const a={...approachDefaults(),...(siteSettings.approach||{})};
  $('approach-section-label').value=a.sectionLabel||'';$('approach-section-kicker').value=a.kicker||'';$('approach-eyebrow').value=a.eyebrow||'';
@@ -449,14 +461,19 @@ function renderApproachSettings(){
  const images=allAvailableImages();
  (a.cards||approachDefaults().cards).forEach((card,i)=>{
   const n=i+1;['label','title','description'].forEach(key=>{const el=$(`approach-card${n}-${key}`);if(el)el.value=card[key]||'';});
-  const select=$(`approach-card${n}-image`);if(select){const opts=[...new Set([card.image,...images].filter(Boolean))];select.innerHTML=opts.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('');select.value=card.image||opts[0]||'';}
+  const select=$(`approach-card${n}-image`);if(select){const opts=[...new Set([card.image,...images].filter(Boolean))];select.innerHTML=opts.map(file=>`<option value="${esc(file)}">${esc(file)}</option>`).join('');select.value=card.image||opts[0]||'';previewApproachImage(select);}
  });
  const chosen=new Set(a.filmstrip||approachDefaults().filmstrip);const wrap=$('filmstrip-image-choices');
  wrap.innerHTML=images.map(file=>`<label class="filmstrip-choice"><input type="checkbox" value="${esc(file)}" ${chosen.has(file)?'checked':''}><img src="assets/images/${encodeURIComponent(file)}" alt=""><span>${esc(file)}</span></label>`).join('');
  $('approach-save-state').textContent='CURRENT CONTENT';
 }
 ['approach-section-label','approach-section-kicker','approach-eyebrow','approach-title-line1','approach-title-line2','approach-description',...Array.from({length:3},(_,i)=>['label','title','description','image'].map(k=>`approach-card${i+1}-${k}`)).flat()].forEach(id=>$(id)?.addEventListener('input',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
-['approach-card1-image','approach-card2-image','approach-card3-image'].forEach(id=>$(id)?.addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
+['approach-card1-image','approach-card2-image','approach-card3-image'].forEach(id=>{
+ $(id).addEventListener('change',event=>{
+   previewApproachImage(event.target);
+   $('approach-save-state').textContent='UNSAVED CHANGES';
+ });
+});
 $('filmstrip-image-choices').addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES');
 bindSettings('save-approach',async current=>{
  try{
