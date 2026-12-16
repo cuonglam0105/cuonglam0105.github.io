@@ -32,7 +32,9 @@ window.RAGUNA_PROJECTS = [
     "ogDescription": "",
     "twitterTitle": "",
     "canonicalUrl": "",
-    "seoImageAlt": ""
+    "seoImageAlt": "",
+    "journalTitle": "",
+    "journalBody": ""
   },
   {
     "slug": "soft-focus",
