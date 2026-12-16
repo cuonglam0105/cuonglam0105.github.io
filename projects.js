@@ -309,22 +309,6 @@ window.RAGUNA_PROJECTS = [
     "archived": false
   },
   {
-    "slug": "jade-fan",
-    "number": "14",
-    "title": "Jade Fan",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "A pale fan hides a smile against a wash of green.",
-    "cover": "festival-184f2cb7e4c626ca.png",
-    "images": [
-      "festival-184f2cb7e4c626ca.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
-  },
-  {
     "slug": "golden-ribbons",
     "number": "16",
     "title": "Golden Ribbons",
