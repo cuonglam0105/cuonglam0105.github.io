@@ -105,7 +105,7 @@ window.RAGUNA_PROJECTS = [
     "slug": "a-quiet-moment",
     "number": "04",
     "title": "A Quiet Moment",
-    "subtitle": "COSPLAY STORYTELLING",
+    "subtitle": "A Quiet Moment",
     "category": "COSPLAY FESTIVAL",
     "story": "An intimate character moment told through expression, gesture and soft cinematic light.",
     "cover": "photo-04.webp",
@@ -130,7 +130,9 @@ window.RAGUNA_PROJECTS = [
     "ogDescription": "",
     "twitterTitle": "",
     "canonicalUrl": "",
-    "seoImageAlt": ""
+    "seoImageAlt": "",
+    "journalTitle": "",
+    "journalBody": ""
   },
   {
     "slug": "ada-wong",
