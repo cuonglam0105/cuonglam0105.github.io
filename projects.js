@@ -263,7 +263,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "COSPLAY FESTIVAL",
     "category": "COSPLAY FESTIVAL",
     "story": "A pair of flower crowns in pink and blue, photographed in the afternoon sun.",
-    "cover": "festival-c9cd5a864840fbe3.png",
+    "cover": "festival-21ab746b14f4f0fd.png",
     "images": [
       "festival-c9cd5a864840fbe3.png",
       "festival-21ab746b14f4f0fd.png"
@@ -271,7 +271,23 @@ window.RAGUNA_PROJECTS = [
     "status": "published",
     "published": true,
     "featured": false,
-    "archived": false
+    "archived": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "journalTitle": "",
+    "journalBody": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "straw-hat",
