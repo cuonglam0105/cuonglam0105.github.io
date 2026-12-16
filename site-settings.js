@@ -35,19 +35,19 @@ window.RAGUNA_SITE_SETTINGS = {
         "label": "01 / LIGHT",
         "title": "Shape the light.",
         "description": "Finding the balance between highlights, shadows and atmosphere.",
-        "image": "photo-03.webp"
+        "image": "photo-06.webp"
       },
       {
         "label": "02 / CHARACTER",
         "title": "Honor the character.",
         "description": "Keeping the details, expression and personality in focus.",
-        "image": "photo-02.webp"
+        "image": "1797320357559-5-e2de7dcf-41083682-6630-47d7-86bb-00a9050f3e39-masked.png"
       },
       {
         "label": "03 / EMOTION",
         "title": "Keep the feeling.",
         "description": "Turning a passing moment into an image worth returning to.",
-        "image": "photo-04.webp"
+        "image": "photo-10.webp"
       }
     ],
     "filmstrip": [
