@@ -4,7 +4,7 @@ window.RAGUNA_PROJECTS = [
     "number": "01",
     "title": "Cyrene",
     "subtitle": "A DREAM IN PINK",
-    "category": "COSPLAY PHOTOGRAPHY",
+    "category": "COSPLAY FESTIVAL",
     "story": "A soft fantasy portrait shaped by delicate pink tones, luminous details and a dreamy atmosphere.",
     "cover": "photo-01.webp",
     "images": [
@@ -20,7 +20,19 @@ window.RAGUNA_PROJECTS = [
     "camera": "",
     "lens": "",
     "lighting": "",
-    "editing": ""
+    "editing": "",
+    "status": "published",
+    "featured": false,
+    "published": true,
+    "archived": false,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "soft-focus",
@@ -43,7 +55,9 @@ window.RAGUNA_PROJECTS = [
     "lighting": "",
     "editing": "",
     "compareBefore": "",
-    "compareAfter": ""
+    "compareAfter": "",
+    "status": "published",
+    "featured": false
   },
   {
     "slug": "after-dark",
@@ -55,7 +69,9 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-03.webp",
     "images": [
       "photo-03.webp"
-    ]
+    ],
+    "status": "published",
+    "featured": false
   },
   {
     "slug": "a-quiet-moment",
@@ -68,7 +84,9 @@ window.RAGUNA_PROJECTS = [
     "images": [
       "photo-04.webp",
       "photo-11.webp"
-    ]
+    ],
+    "status": "published",
+    "featured": false
   },
   {
     "slug": "crimson-veil",
@@ -80,7 +98,9 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-05.webp",
     "images": [
       "photo-05.webp"
-    ]
+    ],
+    "status": "published",
+    "featured": false
   },
   {
     "slug": "silver-attitude",
@@ -92,7 +112,9 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-06.webp",
     "images": [
       "photo-06.webp"
-    ]
+    ],
+    "status": "published",
+    "featured": false
   },
   {
     "slug": "red-reverie",
@@ -104,7 +126,9 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-07.webp",
     "images": [
       "photo-07.webp"
-    ]
+    ],
+    "status": "published",
+    "featured": false
   },
   {
     "slug": "blue-hour",
@@ -116,6 +140,8 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-08.webp",
     "images": [
       "photo-08.webp"
-    ]
+    ],
+    "status": "published",
+    "featured": false
   }
 ];
