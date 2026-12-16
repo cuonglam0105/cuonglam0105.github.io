@@ -396,22 +396,6 @@ window.RAGUNA_PROJECTS = [
     "archived": false
   },
   {
-    "slug": "red-and-white",
-    "number": "19",
-    "title": "Red and White",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "A conical hat and a red blouse in the festival courtyard.",
-    "cover": "festival-4548b15868fc873c.png",
-    "images": [
-      "festival-4548b15868fc873c.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
-  },
-  {
     "slug": "under-the-streetlights",
     "number": "20",
     "title": "Under the Streetlights",
