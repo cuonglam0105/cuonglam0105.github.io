@@ -7,10 +7,10 @@
 <title>RAGUNA — Studio Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=34.4">
+<link rel="stylesheet" href="admin.css?v=34.5">
 </head>
 <body>
-<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / V34.4</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
+<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / V34.5</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
 <main class="wrap">
   <section class="intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Your work.<br><em>Your story.</em></h1><p class="lede">Quản lý project, cập nhật nội dung và đưa ảnh mới lên đúng bộ sưu tập — không cần tự sửa code.</p></section>
 
@@ -194,7 +194,13 @@
           <div class="approach-editor-card"><h3>02 / CARD TWO</h3><label>Nhãn<input id="approach-card2-label" maxlength="60"></label><label>Tiêu đề<input id="approach-card2-title" maxlength="80"></label><label>Mô tả<textarea id="approach-card2-description" rows="2" maxlength="240"></textarea></label><label>Ảnh<select id="approach-card2-image"></select></label><div id="approach-card2-image-preview" class="approach-preview" aria-live="polite"></div></div>
           <div class="approach-editor-card"><h3>03 / CARD THREE</h3><label>Nhãn<input id="approach-card3-label" maxlength="60"></label><label>Tiêu đề<input id="approach-card3-title" maxlength="80"></label><label>Mô tả<textarea id="approach-card3-description" rows="2" maxlength="240"></textarea></label><label>Ảnh<select id="approach-card3-image"></select></label><div id="approach-card3-image-preview" class="approach-preview" aria-live="polite"></div></div>
         </div>
-        <div class="filmstrip-editor"><h3>Filmstrip / Slideshow ngang</h3><p class="muted">Tick những ảnh muốn xuất hiện. Có thể chọn nhiều ảnh; thứ tự hiển thị theo thứ tự anh chọn.</p><div id="filmstrip-image-choices" class="filmstrip-image-choices"></div></div>
+        <div class="filmstrip-editor"><h3>Filmstrip / Slideshow ngang</h3><p class="muted">Chọn ít nhất 2 ảnh để lưu slideshow. Ảnh hiển thị theo thứ tự trong lưới.</p>
+          <div class="filmstrip-actions">
+            <button type="button" id="filmstrip-all" class="btn small" aria-controls="filmstrip-image-choices">SELECT ALL</button>
+            <button type="button" id="filmstrip-none" class="btn small" aria-controls="filmstrip-image-choices">UNCHECK ALL</button>
+            <output id="filmstrip-count" aria-live="polite"></output>
+          </div>
+          <div id="filmstrip-image-choices" class="filmstrip-image-choices"></div></div>
         <div class="actions"><button type="button" id="save-approach" class="btn primary">SAVE APPROACH & SLIDESHOW ↗</button></div>
       </div>
     </section>
@@ -279,5 +285,5 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=34.4"></script>
+<script src="admin.js?v=34.5"></script>
 </body></html>

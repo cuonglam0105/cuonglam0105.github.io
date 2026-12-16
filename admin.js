@@ -471,6 +471,7 @@ function renderApproachSettings(){
  });
  const chosen=new Set(a.filmstrip||approachDefaults().filmstrip);const wrap=$('filmstrip-image-choices');
  wrap.innerHTML=images.map(file=>`<label class="filmstrip-choice"><input type="checkbox" value="${esc(file)}" ${chosen.has(file)?'checked':''}><img src="assets/images/${encodeURIComponent(file)}" alt=""><span>${esc(file)}</span></label>`).join('');
+ updateFilmstripCount();
  $('approach-save-state').textContent='CURRENT CONTENT';
 }
 ['approach-section-label','approach-section-kicker','approach-eyebrow','approach-title-line1','approach-title-line2','approach-description',...Array.from({length:3},(_,i)=>['label','title','description','image'].map(k=>`approach-card${i+1}-${k}`)).flat()].forEach(id=>$(id)?.addEventListener('input',()=>$('approach-save-state').textContent='UNSAVED CHANGES'));
@@ -480,7 +481,24 @@ function renderApproachSettings(){
    $('approach-save-state').textContent='UNSAVED CHANGES';
  });
 });
-$('filmstrip-image-choices').addEventListener('change',()=>$('approach-save-state').textContent='UNSAVED CHANGES');
+const filmstripGrid=$('filmstrip-image-choices');
+function updateFilmstripCount(){
+ const total=filmstripGrid.querySelectorAll('input').length;
+ const selected=filmstripGrid.querySelectorAll('input:checked').length;
+ $('filmstrip-count').textContent=`Đã chọn ${selected} / ${total} ảnh`;
+ $('filmstrip-all').disabled=selected===total;
+ $('filmstrip-none').disabled=selected===0;
+}
+filmstripGrid.addEventListener('change',()=>{
+ updateFilmstripCount();
+ $('approach-save-state').textContent='UNSAVED CHANGES';
+});
+function selectFilmstrip(checked){
+ filmstripGrid.querySelectorAll('input').forEach(box=>box.checked=checked);
+ filmstripGrid.dispatchEvent(new Event('change',{bubbles:true}));
+}
+$('filmstrip-all').onclick=()=>selectFilmstrip(true);
+$('filmstrip-none').onclick=()=>selectFilmstrip(false);
 bindSettings('save-approach',async current=>{
  try{
   const a={...approachDefaults(),...(siteSettings.approach||{})};a.sectionLabel=$('approach-section-label').value.trim();a.kicker=$('approach-section-kicker').value.trim();a.eyebrow=$('approach-eyebrow').value.trim();a.titleLine1=$('approach-title-line1').value.trim();a.titleLine2=$('approach-title-line2').value.trim();a.description=$('approach-description').value.trim();
