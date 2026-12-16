@@ -429,21 +429,5 @@ window.RAGUNA_PROJECTS = [
     "published": true,
     "featured": false,
     "archived": false
-  },
-  {
-    "slug": "powder-blue",
-    "number": "21",
-    "title": "Powder Blue",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "A tilted portrait in pale blue against a sunlit street.",
-    "cover": "festival-a2f301bcb340f839.png",
-    "images": [
-      "festival-a2f301bcb340f839.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
   }
 ];
