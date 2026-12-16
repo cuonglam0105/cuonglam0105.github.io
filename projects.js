@@ -291,24 +291,6 @@ window.RAGUNA_PROJECTS = [
     "archived": false
   },
   {
-    "slug": "spring-bouquet",
-    "number": "13",
-    "title": "Spring Bouquet",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "A bouquet of pink flowers frames a quiet turn in the festival courtyard.",
-    "cover": "festival-dcfc82162fd24a6d.png",
-    "images": [
-      "festival-dcfc82162fd24a6d.png",
-      "festival-c012108326ee8aaf.png",
-      "festival-efacde86296bc8d5.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
-  },
-  {
     "slug": "golden-ribbons",
     "number": "16",
     "title": "Golden Ribbons",
