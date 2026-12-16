@@ -400,7 +400,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "COSPLAY FESTIVAL",
     "category": "COSPLAY FESTIVAL",
     "story": "Black ribbons and white lace against the glow of the evening festival.",
-    "cover": "festival-6f99c588b43743f7.png",
+    "cover": "festival-def801fd2f86ef24.png",
     "images": [
       "festival-6f99c588b43743f7.png",
       "festival-50631a5700bfc3d6.png",
@@ -410,6 +410,22 @@ window.RAGUNA_PROJECTS = [
     "status": "published",
     "published": true,
     "featured": false,
-    "archived": false
+    "archived": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "journalTitle": "",
+    "journalBody": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   }
 ];
