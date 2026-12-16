@@ -78,7 +78,9 @@ window.RAGUNA_PROJECTS = [
     "story": "A cinematic portrait surrounded by the energy and lights of the city after dark.",
     "cover": "photo-03.webp",
     "images": [
-      "photo-03.webp"
+      "photo-03.webp",
+      "1797407934549-1-31556b14-48c3141b-7d07-4320-8926-7e7cccaaefbe-masked.png",
+      "1797407938299-2-6cd33071-195d1a20-036d-427f-8392-dbefb1ac7c36-masked.png"
     ],
     "status": "published",
     "featured": false,
