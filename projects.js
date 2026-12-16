@@ -37,8 +37,8 @@ window.RAGUNA_PROJECTS = [
   {
     "slug": "soft-focus",
     "number": "02",
-    "title": "Soft Focus",
-    "subtitle": "GOLDEN HOUR PORTRAIT",
+    "title": "Unknow",
+    "subtitle": "Unknow",
     "category": "COSPLAY PHOTOGRAPHY",
     "story": "A warm portrait study built around gentle expressions, soft highlights and golden ambient light.",
     "cover": "photo-02.webp",
@@ -57,7 +57,17 @@ window.RAGUNA_PROJECTS = [
     "compareBefore": "",
     "compareAfter": "",
     "status": "published",
-    "featured": false
+    "featured": false,
+    "published": true,
+    "archived": false,
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "after-dark",
