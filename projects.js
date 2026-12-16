@@ -379,23 +379,6 @@ window.RAGUNA_PROJECTS = [
     "archived": false
   },
   {
-    "slug": "sunlit-duo",
-    "number": "18",
-    "title": "Sunlit Duo",
-    "subtitle": "COSPLAY FESTIVAL",
-    "category": "COSPLAY FESTIVAL",
-    "story": "Two matching costumes in soft yellow, seen from opposite sides.",
-    "cover": "festival-ac543b1cb0fb54f9.png",
-    "images": [
-      "festival-ac543b1cb0fb54f9.png",
-      "festival-7c2fe9f53c358ea9.png"
-    ],
-    "status": "published",
-    "published": true,
-    "featured": false,
-    "archived": false
-  },
-  {
     "slug": "under-the-streetlights",
     "number": "20",
     "title": "Under the Streetlights",
