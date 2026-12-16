@@ -111,7 +111,9 @@ window.RAGUNA_PROJECTS = [
     "cover": "photo-04.webp",
     "images": [
       "photo-04.webp",
-      "photo-11.webp"
+      "photo-11.webp",
+      "1797311704869-1-a5026e3e-68a6-43e4-989c-c8abf49403fc-masked.png",
+      "1797311707902-2-b02516a6-7482-494a-a373-e0f4038302ad-masked.png"
     ],
     "status": "published",
     "featured": false,
@@ -143,7 +145,10 @@ window.RAGUNA_PROJECTS = [
     "story": "A dramatic portrait built around deep crimson tones, intricate textures and a mysterious mood.",
     "cover": "photo-05.webp",
     "images": [
-      "photo-05.webp"
+      "photo-05.webp",
+      "1797311350157-1-76f90570-dd38-4f12-9c15-5fb48d68c8f5-masked.png",
+      "1797311353936-2-6802a358-82a3-46f0-baa9-152e91009bd4-masked.png",
+      "1797311357136-3-99baee52-1bb2-4649-b97d-70c60e3a1b97-masked.png"
     ],
     "status": "published",
     "featured": false,
@@ -205,9 +210,240 @@ window.RAGUNA_PROJECTS = [
     "story": "A portrait study of cool tones, expressive styling and a striking contrast of color.",
     "cover": "photo-08.webp",
     "images": [
-      "photo-08.webp"
+      "photo-08.webp",
+      "festival-c24ce404f558b3b5.png",
+      "festival-640fcd133ede6bc2.png",
+      "festival-a5e624478f2dec09.png"
     ],
     "status": "published",
     "featured": false
+  },
+  {
+    "slug": "candy-pink",
+    "number": "09",
+    "title": "Candy Pink",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A pink satin dress catches the last light as the festival signs begin to glow.",
+    "cover": "festival-fbdfec0e571ad51f.png",
+    "images": [
+      "festival-fbdfec0e571ad51f.png",
+      "festival-ecea9f9c4846e44f.png",
+      "festival-6cbeaec5ec0228b1.png",
+      "festival-328a0319952bb612.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "midnight-parasol",
+    "number": "10",
+    "title": "Midnight Parasol",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A violet parasol and silver hair beneath a canopy of lights.",
+    "cover": "festival-04f3598545a8952e.png",
+    "images": [
+      "festival-04f3598545a8952e.png",
+      "festival-8a7c5bbef3314f12.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "petal-crowns",
+    "number": "11",
+    "title": "Petal Crowns",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A pair of flower crowns in pink and blue, photographed in the afternoon sun.",
+    "cover": "festival-c9cd5a864840fbe3.png",
+    "images": [
+      "festival-c9cd5a864840fbe3.png",
+      "festival-21ab746b14f4f0fd.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "straw-hat",
+    "number": "12",
+    "title": "Straw Hat",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "Copper curls and a wide straw brim against the warmth of the evening crowd.",
+    "cover": "festival-963bf915a4be0a04.png",
+    "images": [
+      "festival-963bf915a4be0a04.png",
+      "festival-e6889fc5db60ce2b.png",
+      "festival-dc17a24ccec9be49.png",
+      "festival-f3a3617361bd2a34.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "spring-bouquet",
+    "number": "13",
+    "title": "Spring Bouquet",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A bouquet of pink flowers frames a quiet turn in the festival courtyard.",
+    "cover": "festival-dcfc82162fd24a6d.png",
+    "images": [
+      "festival-dcfc82162fd24a6d.png",
+      "festival-c012108326ee8aaf.png",
+      "festival-efacde86296bc8d5.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "jade-fan",
+    "number": "14",
+    "title": "Jade Fan",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A pale fan hides a smile against a wash of green.",
+    "cover": "festival-184f2cb7e4c626ca.png",
+    "images": [
+      "festival-184f2cb7e4c626ca.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "scarlet-fan",
+    "number": "15",
+    "title": "Scarlet Fan",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A red fan echoes the blossoms in a floral crown.",
+    "cover": "festival-b5798329e1d38193.png",
+    "images": [
+      "festival-b5798329e1d38193.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "golden-ribbons",
+    "number": "16",
+    "title": "Golden Ribbons",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "Stripes of colour across embroidered sleeves under a tree of golden lights.",
+    "cover": "festival-26f33f5888576032.png",
+    "images": [
+      "festival-26f33f5888576032.png",
+      "festival-c6eb77c2355b67da.png",
+      "festival-0966c7eb12b2aaf4.png",
+      "festival-2886e4b2f895c602.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "turquoise-braids",
+    "number": "17",
+    "title": "Turquoise Braids",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "Turquoise braids and a painted fan set against the lights of the square.",
+    "cover": "festival-f9626a77d75b328c.png",
+    "images": [
+      "festival-f9626a77d75b328c.png",
+      "festival-73cf7394cb622e45.png",
+      "festival-899bdd5b5f679507.png",
+      "festival-7a523c1545479522.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "sunlit-duo",
+    "number": "18",
+    "title": "Sunlit Duo",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "Two matching costumes in soft yellow, seen from opposite sides.",
+    "cover": "festival-ac543b1cb0fb54f9.png",
+    "images": [
+      "festival-ac543b1cb0fb54f9.png",
+      "festival-7c2fe9f53c358ea9.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "red-and-white",
+    "number": "19",
+    "title": "Red and White",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A conical hat and a red blouse in the festival courtyard.",
+    "cover": "festival-4548b15868fc873c.png",
+    "images": [
+      "festival-4548b15868fc873c.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "under-the-streetlights",
+    "number": "20",
+    "title": "Under the Streetlights",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "Black ribbons and white lace against the glow of the evening festival.",
+    "cover": "festival-6f99c588b43743f7.png",
+    "images": [
+      "festival-6f99c588b43743f7.png",
+      "festival-50631a5700bfc3d6.png",
+      "festival-d42e7385aafa1104.png",
+      "festival-def801fd2f86ef24.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
+  },
+  {
+    "slug": "powder-blue",
+    "number": "21",
+    "title": "Powder Blue",
+    "subtitle": "COSPLAY FESTIVAL",
+    "category": "COSPLAY FESTIVAL",
+    "story": "A tilted portrait in pale blue against a sunlit street.",
+    "cover": "festival-a2f301bcb340f839.png",
+    "images": [
+      "festival-a2f301bcb340f839.png"
+    ],
+    "status": "published",
+    "published": true,
+    "featured": false,
+    "archived": false
   }
 ];
