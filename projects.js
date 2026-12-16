@@ -299,7 +299,7 @@ window.RAGUNA_PROJECTS = [
     "subtitle": "COSPLAY FESTIVAL",
     "category": "COSPLAY FESTIVAL",
     "story": "Stripes of colour across embroidered sleeves under a tree of golden lights.",
-    "cover": "festival-26f33f5888576032.png",
+    "cover": "festival-c6eb77c2355b67da.png",
     "images": [
       "festival-26f33f5888576032.png",
       "festival-c6eb77c2355b67da.png",
@@ -309,7 +309,23 @@ window.RAGUNA_PROJECTS = [
     "status": "published",
     "published": true,
     "featured": false,
-    "archived": false
+    "archived": false,
+    "concept": "",
+    "location": "",
+    "camera": "",
+    "lens": "",
+    "lighting": "",
+    "editing": "",
+    "journalTitle": "",
+    "journalBody": "",
+    "seoTitle": "",
+    "seoDescription": "",
+    "seoImage": "",
+    "ogTitle": "",
+    "ogDescription": "",
+    "twitterTitle": "",
+    "canonicalUrl": "",
+    "seoImageAlt": ""
   },
   {
     "slug": "turquoise-braids",
