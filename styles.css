@@ -22,3 +22,7 @@ img.raguna-image { opacity: .001; transition: opacity .35s ease; }
 img.raguna-image.is-image-ready { opacity: 1; }
 img.raguna-image.is-image-error { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { img.raguna-image { transition: none; } }
+
+#view-more {margin:48px auto 0;padding:17px 36px;background:transparent;color:var(--ink);font:12px var(--mono);letter-spacing:.12em;border:1px solid var(--sand);cursor:pointer}
+#view-more:not([hidden]) {display:block}
+#view-more:hover {background:var(--sand);color:var(--bg)}

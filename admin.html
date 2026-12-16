@@ -7,10 +7,10 @@
 <title>RAGUNA — Studio Manager</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="admin.css?v=34.3">
+<link rel="stylesheet" href="admin.css?v=34.4">
 </head>
 <body>
-<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / V34.3</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
+<header class="bar"><a class="brand" href="./">RAGUNA<span>®</span></a><span class="bar-label">STUDIO MANAGER / V34.4</span><a href="./" class="back">VIEW WEBSITE ↗</a></header>
 <main class="wrap">
   <section class="intro"><p class="eyebrow">CONTENT MANAGEMENT</p><h1>Your work.<br><em>Your story.</em></h1><p class="lede">Quản lý project, cập nhật nội dung và đưa ảnh mới lên đúng bộ sưu tập — không cần tự sửa code.</p></section>
 
@@ -213,7 +213,7 @@
     </section>
 
     <div class="manager-grid">
-      <aside class="panel project-list-panel"><div class="panel-head"><div><p class="eyebrow">06 / PROJECTS</p><h2>Collections</h2></div><button id="new-project" class="btn small">+ NEW</button></div><div id="project-list" class="project-list"></div></aside>
+      <aside class="panel project-list-panel"><div class="panel-head"><div><p class="eyebrow">06 / PROJECTS</p><h2>Collections</h2></div><button id="new-project" class="btn small">+ NEW</button></div><div class="order-toolbar"><button id="save-order" class="btn small primary" type="button" disabled>SAVE ORDER ↗</button><small role="status" id="order-state">Kéo thả hoặc dùng ↑ ↓ để xếp thứ tự.</small></div><div id="project-list" class="project-list"></div></aside>
       <section class="panel editor-panel">
         <div class="panel-head"><div><p class="eyebrow">07 / EDIT COLLECTION</p><h2 id="editor-heading">Choose a project</h2></div><span id="save-state" class="save-state">NOT SAVED</span></div>
         <form id="project-form" hidden>
@@ -234,7 +234,7 @@
             <div class="v26-cms-heading"><div><p class="eyebrow">V26 / PROJECT CONTROL</p><h3>Publishing & visibility</h3></div><span id="project-status-badge" class="v26-status-badge">PUBLISHED</span></div>
             <div class="form-grid">
               <label>Publication status<select id="project-status"><option value="draft">Draft — chỉ preview</option><option value="published">Published — hiển thị công khai</option><option value="archived">Archived — lưu trữ</option></select></label>
-              <label class="v26-featured-toggle"><span>Featured project</span><input id="project-featured" type="checkbox"><small>Ưu tiên hiển thị trên homepage và gợi ý project.</small></label>
+              <label class="v26-featured-toggle"><span>Featured project</span><input id="project-featured" type="checkbox"><small>Đánh dấu nổi bật. Thứ tự trang chủ theo Collections.</small></label>
             </div>
             <div class="v26-cms-actions">
               <button type="button" id="preview-project" class="btn small">PREVIEW ↗</button>
@@ -279,5 +279,5 @@
   </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="admin.js?v=34.3"></script>
+<script src="admin.js?v=34.4"></script>
 </body></html>

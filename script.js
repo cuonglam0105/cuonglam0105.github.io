@@ -161,17 +161,24 @@ if (menuButton && nav) {
 
 const projectGrid = document.getElementById('project-grid');
 const allProjectData = Array.isArray(window.RAGUNA_PROJECTS) ? window.RAGUNA_PROJECTS : [];
-const projectData = allProjectData.filter(p => p && p.status !== 'draft' && p.status !== 'archived' && p.published !== false && p.archived !== true).sort((a,b) => Number(!!b.featured)-Number(!!a.featured));
+const projectData = allProjectData.filter(p => p && p.status !== 'draft' && p.status !== 'archived' && p.published !== false && p.archived !== true);
 const escapeText = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if (projectGrid && projectData.length) {
   const filterRoot = document.getElementById('project-filters');
   const categories = ['ALL', ...new Set(projectData.map(p => p.category).filter(Boolean))];
   let activeCategory = 'ALL';
-  const renderProjects = () => {
+  const more=document.getElementById('view-more');
+  const renderProjects = (append=false) => {
+    if(!append) projectGrid.replaceChildren();
+    const start=projectGrid.childElementCount;
     const visible = projectData.filter(p => activeCategory === 'ALL' || p.category === activeCategory);
-    projectGrid.innerHTML = visible.map((p, i) => `<a class="project ${i % 3 === 0 ? 'project-large' : 'project-small'}" href="work/${encodeURIComponent(p.slug)}/" aria-label="View project ${escapeText(p.title)}"><span class="project-number">${escapeText(p.number)}</span><img src="assets/images/${encodeURIComponent(p.cover)}" alt="${escapeText(p.title)} — ${escapeText(p.category)}" loading="lazy"><span class="project-caption"><b>${escapeText(p.title)}</b><small>${escapeText(p.category)}</small><i>↗</i></span></a>`).join('');
-    const count = document.getElementById('project-count'); if (count) count.textContent = `${String(visible.length).padStart(2,'0')} SELECTED PROJECTS`;
+    projectGrid.insertAdjacentHTML('beforeend',visible.slice(start,start+6).map((p, i) => `<a class="project ${i % 3 === 0 ? 'project-large' : 'project-small'}" href="work/${encodeURIComponent(p.slug)}/" aria-label="View project ${escapeText(p.title)}"><span class="project-number">${escapeText(p.number)}</span><img src="assets/images/${encodeURIComponent(p.cover)}" alt="${escapeText(p.title)} — ${escapeText(p.category)}" loading="lazy"><span class="project-caption"><b>${escapeText(p.title)}</b><small>${escapeText(p.category)}</small><i>↗</i></span></a>`).join(''));
+    const shown=projectGrid.childElementCount;
+    if(more) more.hidden=shown>=visible.length;
+    if(append) projectGrid.children[start]?.focus({preventScroll:true});
+    const count = document.getElementById('project-count'); if (count) count.textContent = `${shown} / ${visible.length} PROJECTS`;
   };
+  more?.addEventListener('click',()=>renderProjects(true));
   if (filterRoot) {
     filterRoot.innerHTML = categories.map(category => `<button type="button" class="project-filter ${category === 'ALL' ? 'active' : ''}" aria-pressed="${category === 'ALL'}" data-category="${escapeText(category)}" >${escapeText(category)}</button>`).join('');
     filterRoot.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {

@@ -37,7 +37,7 @@ for(const type of ['input','change']) document.addEventListener(type, e=>{
   if(panel) revisions.set(panel,revision(panel)+1);
 },true);
 window.addEventListener('beforeunload', e=>{
-  if(pendingWrites || runningForms){e.preventDefault();e.returnValue='';}
+  if(pendingWrites || runningForms || orderDraft){e.preventDefault();e.returnValue='';}
 });
 
 // Only one branch mutation at a time. A failed request must not stall later saves.
@@ -80,7 +80,13 @@ function mergeDocument(path,baseText,localText,remoteText){
   if(path==='projects.js'){
     const index=list=>Object.fromEntries(list.map(p=>[p.slug,p]));
     const merged=mergeFields(index(base),index(local),index(remote),'project');
-    const order=new Set([...remote,...local].map(p=>p.slug));
+    const shared=base.map(p=>p.slug).filter(slug=>local.some(p=>p.slug===slug) && remote.some(p=>p.slug===slug));
+    const sequence=list=>list.map(p=>p.slug).filter(slug=>shared.includes(slug));
+    const mine=sequence(local), theirs=sequence(remote);
+    if(!same(shared,mine) && !same(shared,theirs) && !same(mine,theirs))
+      throw new Error('Hai phiên cùng đổi thứ tự. Kiểm tra danh sách mới trước khi lưu.');
+    const source=same(shared,mine)?[...remote,...local]:[...local,...remote];
+    const order=new Set(source.map(p=>p.slug));
     result=[...order].map(slug=>merged[slug]).filter(Boolean);
     if(result.filter(p=>p.featured).length>1) throw new Error('Hai phiên chọn hai project nổi bật khác nhau.');
   }else result=mergeFields(base,local,remote,'settings');
@@ -518,10 +524,94 @@ bindSettings('save-contact',async current=>{
 function slugify(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function statusLabel(p){return (p.status||'published').toUpperCase();}
-function renderList(){
- $('project-list').innerHTML=projects.map(p=>`<button class="project-item ${p.slug===selectedSlug?'active':''}" data-slug="${esc(p.slug)}"><img src="assets/images/${encodeURIComponent(p.cover||'')}" onerror="this.style.visibility='hidden'" alt=""><span><b>${esc(p.title)}</b><small>${(p.images||[]).length} PHOTOS · ${esc(p.slug)}</small><i class="v26-list-status ${esc(p.status||'published')}">${statusLabel(p)}${p.featured?' · FEATURED':''}</i></span></button>`).join('');
- $('project-list').querySelectorAll('[data-slug]').forEach(b=>b.addEventListener('click',()=>selectProject(b.dataset.slug)));
+let orderDraft=null, dragged=null;
+const list=$('project-list'), orderButton=$('save-order');
+function moveCollection(from,to){
+ const rows=[...list.children];
+ if(from===to || !rows[from] || !rows[to]) return;
+ orderDraft=orderDraft || projects.slice();
+ orderDraft.splice(to,0,...orderDraft.splice(from,1));
+ renderList();
+ orderButton.disabled=false;
+ $('order-state').textContent='Đã đổi thứ tự · Chưa lưu';
+ const buttons=list.children[to].querySelectorAll('.order-controls button');
+ const index=to<from?0:1;
+ buttons[buttons[index].disabled?1-index:index].focus({preventScroll:true});
+ list.children[to].scrollIntoView({block:'nearest'});
 }
+function renderList(){
+ if(orderDraft){
+   orderDraft=orderDraft.filter(p=>projects.includes(p));
+   orderDraft.push(...projects.filter(p=>!orderDraft.includes(p)));
+ }
+ const items=orderDraft || projects;
+ list.replaceChildren();
+ items.forEach((p,i)=>{
+   const row=document.createElement('div');
+   row.className='collection-row';
+   row.draggable=true;
+   row.innerHTML=`<button class="project-item ${p.slug===selectedSlug?'active':''}" data-slug="${esc(p.slug)}"><img src="assets/images/${encodeURIComponent(p.cover||'')}" onerror="this.style.visibility='hidden'" alt=""><span><b>${esc(p.title)}</b><small>${(p.images||[]).length} PHOTOS · ${esc(p.slug)}</small><i class="v26-list-status ${esc(p.status||'published')}">${statusLabel(p)}${p.featured?' · FEATURED':''}</i></span></button>
+     <div class="order-controls">
+       <button type="button" aria-label="Đưa ${esc(p.title)} lên" ${i===0?'disabled':''}>↑</button>
+       <button type="button" aria-label="Đưa ${esc(p.title)} xuống" ${i===items.length-1?'disabled':''}>↓</button>
+     </div>`;
+   row.querySelector('.project-item').onclick=()=>selectProject(p.slug);
+   row.querySelector('img').draggable=false;
+   row.querySelectorAll('.order-controls button').forEach((button,n)=>{
+     button.onclick=()=>moveCollection(i,i+(n?1:-1));
+   });
+   row.ondragstart=e=>{
+     dragged=p;
+     e.dataTransfer.setData('text/plain',p.slug);
+     e.dataTransfer.effectAllowed='move';
+   };
+   row.ondragover=e=>{
+     if(!dragged)return;
+     e.preventDefault();
+     row.classList.add('drop-target');
+   };
+   row.ondragleave=()=>row.classList.remove('drop-target');
+   row.ondragend=()=>{dragged=null;list.querySelectorAll('.drop-target').forEach(el=>el.classList.remove('drop-target'));};
+   row.ondrop=e=>{
+     e.preventDefault();
+     row.classList.remove('drop-target');
+     moveCollection(items.indexOf(dragged),i);
+     dragged=null;
+   };
+   list.append(row);
+ });
+}
+orderButton.onclick=async()=>{
+ if(!orderDraft)return;
+ const submitted=orderDraft.slice();
+ const original=projects.slice();
+ const rank=new Map(submitted.map((p,i)=>[p.slug,i]));
+ projects.splice(0,projects.length,...submitted);
+ orderButton.disabled=true;
+ $('order-state').textContent='Đang lưu thứ tự…';
+ try{
+   // Use the last committed fields so sorting cannot publish pending photo edits.
+   await enqueue(()=>{
+     const path='projects.js';
+     const catalog=readDocument(snapshots.get(path).local);
+     const position=p=>rank.get(p.slug) ?? Infinity;
+     catalog.sort((a,b)=>position(a)-position(b));
+     const content='window.RAGUNA_PROJECTS = '+JSON.stringify(catalog,null,2)+';\n';
+     return commitSnapshot(path,{content,message:'Reorder portfolio collections'});
+   });
+   if(submitted.every((p,i)=>orderDraft?.[i]===p)){
+     orderDraft=null;
+     $('order-state').textContent='Đã lưu thứ tự trên GitHub';
+   }
+ }catch(error){
+   if(projects.length===submitted.length && submitted.every((p,i)=>projects[i]===p)){
+     projects.splice(0,projects.length,...original);
+   }
+   orderButton.disabled=false;
+   $('order-state').textContent='Chưa lưu được. Bấm lưu lại.';
+   toast(error.message);
+ }
+};
 function renderProjectControls(p){
  $('project-status').value=p.status||'published';$('project-featured').checked=!!p.featured;
  $('project-status-badge').textContent=statusLabel(p);$('project-status-badge').className=`v26-status-badge ${p.status||'published'}`;
